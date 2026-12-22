@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Expose whether the build runs in CI, the provider, build number and branch, as lazy values for GitHub Actions, GitLab CI, Jenkins, Azure Pipelines and a generic CI fallback'
+
+gradlePlugin {
+    plugins {
+        cidetection {
+            id = "${rootProject.group}.ci-detection"
+            implementationClass = 'dev.gradle.toolkit.cicd.cidetection.CiDetectionPlugin'
+            displayName = 'ci-detection'
+            description = 'Expose whether the build runs in CI, the provider, build number and branch, as lazy values for GitHub Actions, GitLab CI, Jenkins, Azure Pipelines and a generic CI fallback'
+        }
+    }
+}
+
+dependencies {
+    api project(':libraries:environment-utils')
+}

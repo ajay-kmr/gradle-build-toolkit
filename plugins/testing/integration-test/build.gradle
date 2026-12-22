@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Add an integrationTest source set and task that run after unit tests and as part of check'
+
+gradlePlugin {
+    plugins {
+        integrationtest {
+            id = "${rootProject.group}.integration-test"
+            implementationClass = 'dev.gradle.toolkit.testing.integrationtest.IntegrationTestPlugin'
+            displayName = 'integration-test'
+            description = 'Add an integrationTest source set and task that run after unit tests and as part of check'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+}

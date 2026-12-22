@@ -1,0 +1,33 @@
+plugins {
+    id 'java-platform'
+    id 'maven-publish'
+}
+
+group = 'com.example'
+version = '1.0.0'
+
+javaPlatform {
+    allowDependencies()
+}
+
+dependencies {
+    // Versions that another BOM already manages
+    api platform('org.springframework.boot:spring-boot-dependencies:4.2.1')
+    constraints {
+        // Versions that your organization approves itself
+        api 'com.google.guava:guava:33.4.0-jre'
+    }
+}
+
+publishing {
+    publications {
+        bom(MavenPublication) {
+            from components.javaPlatform
+        }
+    }
+    repositories {
+        maven {
+            url = layout.buildDirectory.dir('repository')
+        }
+    }
+}

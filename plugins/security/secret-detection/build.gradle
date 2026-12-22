@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Run the Gitleaks executable through an explicit task and write a redacted report'
+
+gradlePlugin {
+    plugins {
+        secretdetection {
+            id = "${rootProject.group}.secret-detection"
+            implementationClass = 'dev.gradle.toolkit.security.secretdetection.SecretDetectionPlugin'
+            displayName = 'secret-detection'
+            description = 'Run the Gitleaks executable through an explicit task and write a redacted report'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:process-utils')
+}

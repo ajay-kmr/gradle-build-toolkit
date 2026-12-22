@@ -1,0 +1,9 @@
+plugins {
+    id 'toolkit.library'
+}
+
+description = 'Build, project and artifact metadata models'
+
+dependencies {
+    implementation project(':libraries:file-utils')
+}

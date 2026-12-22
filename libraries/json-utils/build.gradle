@@ -1,0 +1,9 @@
+plugins {
+    id 'toolkit.library'
+}
+
+description = 'JSON serialization and deserialization'
+
+dependencies {
+    implementation libs.jackson.databind
+}

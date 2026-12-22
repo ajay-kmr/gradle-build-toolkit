@@ -1,0 +1,21 @@
+// Publishes to the repository named by -PtoolkitPublishUrl. Credentials come from
+// toolkitRepositoryUsername and toolkitRepositoryPassword, never from source control.
+plugins {
+    id 'maven-publish'
+}
+
+def publishUrl = providers.gradleProperty('toolkitPublishUrl')
+
+publishing {
+    repositories {
+        if (publishUrl.present) {
+            maven {
+                name = 'toolkitRepository'
+                url = uri(publishUrl.get())
+                if (url.scheme != 'file') {
+                    credentials(PasswordCredentials)
+                }
+            }
+        }
+    }
+}

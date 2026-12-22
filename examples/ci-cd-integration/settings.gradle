@@ -1,0 +1,13 @@
+// Uses the toolkit from this repository. A real project resolves published versions instead:
+// pluginManagement { repositories { maven { url = 'https://repo.example.com/releases' } } }
+pluginManagement {
+    includeBuild('../..')
+}
+
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'ci-cd-integration'

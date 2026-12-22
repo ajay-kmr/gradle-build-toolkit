@@ -1,0 +1,31 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Set one toolkit version and the dependency repositories for a whole build'
+
+gradlePlugin {
+    plugins {
+        settings {
+            id = "${rootProject.group}.settings"
+            implementationClass = 'dev.gradle.toolkit.conventions.settings.SettingsPlugin'
+            displayName = 'settings'
+            description = 'Set one toolkit version and the dependency repositories for a whole build'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:build:task-aliases')
+    implementation project(':plugins:dependency:dependency-policy')
+}
+
+// The plugin has to know its own version and the prefix of the toolkit's plugin IDs.
+def release = [group: rootProject.group.toString(), version: rootProject.version.toString()]
+
+tasks.named('processResources') {
+    inputs.properties(release)
+    filesMatching('**/toolkit.properties') {
+        expand(release)
+    }
+}

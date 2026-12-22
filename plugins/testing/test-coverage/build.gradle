@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Produce XML and HTML coverage reports and enforce a minimum only when one is configured'
+
+gradlePlugin {
+    plugins {
+        testcoverage {
+            id = "${rootProject.group}.test-coverage"
+            implementationClass = 'dev.gradle.toolkit.testing.testcoverage.TestCoveragePlugin'
+            displayName = 'test-coverage'
+            description = 'Produce XML and HTML coverage reports and enforce a minimum only when one is configured'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+}

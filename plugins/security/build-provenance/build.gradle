@@ -1,0 +1,24 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Write an in-toto statement with a SLSA provenance predicate listing artifact digests, source and builder'
+
+gradlePlugin {
+    plugins {
+        buildprovenance {
+            id = "${rootProject.group}.build-provenance"
+            implementationClass = 'dev.gradle.toolkit.security.buildprovenance.BuildProvenancePlugin'
+            displayName = 'build-provenance'
+            description = 'Write an in-toto statement with a SLSA provenance predicate listing artifact digests, source and builder'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:ci-cd:ci-detection')
+    implementation project(':libraries:git-utils')
+    implementation project(':libraries:metadata-utils')
+    implementation project(':libraries:json-utils')
+    implementation project(':libraries:file-utils')
+}

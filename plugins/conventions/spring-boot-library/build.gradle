@@ -1,0 +1,23 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Compose java-library with Boot-managed dependency versions and MUST NOT build an executable archive'
+
+gradlePlugin {
+    plugins {
+        springbootlibrary {
+            id = "${rootProject.group}.spring-boot-library"
+            implementationClass = 'dev.gradle.toolkit.conventions.springbootlibrary.SpringBootLibraryPlugin'
+            displayName = 'spring-boot-library'
+            description = 'Compose java-library with Boot-managed dependency versions and MUST NOT build an executable archive'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+    implementation project(':plugins:conventions:java-library')
+    implementation project(':plugins:testing:test-conventions')
+    implementation libs.spring.boot.plugin
+}

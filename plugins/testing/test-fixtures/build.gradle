@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Enable Java test fixtures and exclude them from publication by default'
+
+gradlePlugin {
+    plugins {
+        testfixtures {
+            id = "${rootProject.group}.test-fixtures"
+            implementationClass = 'dev.gradle.toolkit.testing.testfixtures.TestFixturesPlugin'
+            displayName = 'test-fixtures'
+            description = 'Enable Java test fixtures and exclude them from publication by default'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+}

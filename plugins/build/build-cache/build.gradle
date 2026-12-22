@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Be a settings plugin configuring the local cache and an optional remote cache'
+
+gradlePlugin {
+    plugins {
+        buildcache {
+            id = "${rootProject.group}.build-cache"
+            implementationClass = 'dev.gradle.toolkit.build.buildcache.BuildCachePlugin'
+            displayName = 'build-cache'
+            description = 'Be a settings plugin configuring the local cache and an optional remote cache'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:ci-cd:ci-detection')
+}

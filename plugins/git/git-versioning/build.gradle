@@ -1,0 +1,21 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Derive a semantic version from the nearest version tag, distance and dirty state, and expose it as a provider'
+
+gradlePlugin {
+    plugins {
+        gitversioning {
+            id = "${rootProject.group}.git-versioning"
+            implementationClass = 'dev.gradle.toolkit.git.gitversioning.GitVersioningPlugin'
+            displayName = 'git-versioning'
+            description = 'Derive a semantic version from the nearest version tag, distance and dirty state, and expose it as a provider'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:git-utils')
+    implementation project(':libraries:version-utils')
+}

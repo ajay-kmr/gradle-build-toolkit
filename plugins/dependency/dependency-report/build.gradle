@@ -1,0 +1,21 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Write a deterministic JSON report of resolved components for configured classpaths'
+
+gradlePlugin {
+    plugins {
+        dependencyreport {
+            id = "${rootProject.group}.dependency-report"
+            implementationClass = 'dev.gradle.toolkit.dependency.dependencyreport.DependencyReportPlugin'
+            displayName = 'dependency-report'
+            description = 'Write a deterministic JSON report of resolved components for configured classpaths'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:json-utils')
+    implementation project(':libraries:file-utils')
+}

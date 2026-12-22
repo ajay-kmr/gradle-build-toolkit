@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Check configured files for required keys and value patterns and report every violation in one run'
+
+gradlePlugin {
+    plugins {
+        propertiesvalidator {
+            id = "${rootProject.group}.properties-validator"
+            implementationClass = 'dev.gradle.toolkit.project.propertiesvalidator.PropertiesValidatorPlugin'
+            displayName = 'properties-validator'
+            description = 'Check configured files for required keys and value patterns and report every violation in one run'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:properties-utils')
+    implementation project(':libraries:validation-utils')
+    implementation project(':libraries:file-utils')
+}

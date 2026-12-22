@@ -1,0 +1,44 @@
+// Shared by every toolkit module: toolchain, tests and reproducible JARs.
+plugins {
+    id 'java-library'
+}
+
+def catalog = extensions.getByType(VersionCatalogsExtension).named('libs')
+
+def toolkitJavaVersion = providers.gradleProperty('toolkitJavaVersion').get()
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(toolkitJavaVersion)
+    }
+    withSourcesJar()
+    withJavadocJar()
+}
+
+dependencies {
+    testImplementation platform(catalog.findLibrary('junit-bom').get())
+    testImplementation catalog.findLibrary('junit-jupiter').get()
+    testRuntimeOnly catalog.findLibrary('junit-platform-launcher').get()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
+    }
+}

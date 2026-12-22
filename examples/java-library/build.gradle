@@ -1,0 +1,14 @@
+plugins {
+    id 'dev.gradle.toolkit.java-library'
+    id 'dev.gradle.toolkit.api-documentation'
+    id 'dev.gradle.toolkit.release-standard'
+}
+
+group = 'com.example'
+version = '1.0.0'
+
+mavenPublishing {
+    licenseName = 'Apache-2.0'
+    licenseUrl = 'https://www.apache.org/licenses/LICENSE-2.0'
+    repositoryUrl = layout.buildDirectory.dir('repository').map { it.asFile.toURI().toString() }
+}

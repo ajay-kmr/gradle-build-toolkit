@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Write properties selected by include and exclude patterns from configured files to properties or JSON output'
+
+gradlePlugin {
+    plugins {
+        propertiesextractor {
+            id = "${rootProject.group}.properties-extractor"
+            implementationClass = 'dev.gradle.toolkit.project.propertiesextractor.PropertiesExtractorPlugin'
+            displayName = 'properties-extractor'
+            description = 'Write properties selected by include and exclude patterns from configured files to properties or JSON output'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:properties-utils')
+    implementation project(':libraries:json-utils')
+    implementation project(':libraries:file-utils')
+}

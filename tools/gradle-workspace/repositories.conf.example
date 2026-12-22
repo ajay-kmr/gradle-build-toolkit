@@ -1,0 +1,6 @@
+# The repositories in dependency order: each one after everything it depends on.
+# Format: <directory> <bom|library|service|checks|script|other>
+example-dependencies bom
+example-core library
+example-app service
+example-docs other

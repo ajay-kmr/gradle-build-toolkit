@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Render a README from a template and project values into the build directory, and change the project\'s own README only through an explicit task'
+
+gradlePlugin {
+    plugins {
+        readmegenerator {
+            id = "${rootProject.group}.readme-generator"
+            implementationClass = 'dev.gradle.toolkit.documentation.readmegenerator.ReadmeGeneratorPlugin'
+            displayName = 'readme-generator'
+            description = 'Render a README from a template and project values into the build directory, and change the project\'s own README only through an explicit task'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:file-utils')
+}

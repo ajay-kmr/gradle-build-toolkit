@@ -1,0 +1,26 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Build an image with the Docker executable from a configured Dockerfile or a bundled non-root Java template, with standard OCI labels'
+
+gradlePlugin {
+    plugins {
+        dockerconventions {
+            id = "${rootProject.group}.docker-conventions"
+            implementationClass = 'dev.gradle.toolkit.container.dockerconventions.DockerConventionsPlugin'
+            displayName = 'docker-conventions'
+            description = 'Build an image with the Docker executable from a configured Dockerfile or a bundled non-root Java template, with standard OCI labels'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+    implementation project(':libraries:process-utils')
+    implementation project(':libraries:file-utils')
+}
+
+tasks.named('test') {
+    systemProperty 'spring.boot.version', libs.versions.spring.boot.get()
+}

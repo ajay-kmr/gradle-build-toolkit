@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Lint and package a chart with the Helm executable, and push to an OCI registry only with opt-in'
+
+gradlePlugin {
+    plugins {
+        helmpublishing {
+            id = "${rootProject.group}.helm-publishing"
+            implementationClass = 'dev.gradle.toolkit.publishing.helmpublishing.HelmPublishingPlugin'
+            displayName = 'helm-publishing'
+            description = 'Lint and package a chart with the Helm executable, and push to an OCI registry only with opt-in'
+        }
+    }
+}
+
+dependencies {
+    implementation libs.helm.plugin
+    implementation project(':libraries:process-utils')
+    implementation project(':libraries:yaml-utils')
+}

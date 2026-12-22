@@ -1,0 +1,21 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Run SpotBugs in check with configurable effort and report level'
+
+gradlePlugin {
+    plugins {
+        staticanalysis {
+            id = "${rootProject.group}.static-analysis"
+            implementationClass = 'dev.gradle.toolkit.quality.staticanalysis.StaticAnalysisPlugin'
+            displayName = 'static-analysis'
+            description = 'Run SpotBugs in check with configurable effort and report level'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+    implementation libs.spotbugs.plugin
+}

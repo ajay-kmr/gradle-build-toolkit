@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Run Checkstyle and PMD in check with bundled, overridable rules'
+
+gradlePlugin {
+    plugins {
+        codequality {
+            id = "${rootProject.group}.code-quality"
+            implementationClass = 'dev.gradle.toolkit.quality.codequality.CodeQualityPlugin'
+            displayName = 'code-quality'
+            description = 'Run Checkstyle and PMD in check with bundled, overridable rules'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+}

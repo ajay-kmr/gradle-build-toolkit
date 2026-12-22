@@ -1,0 +1,25 @@
+plugins {
+    id 'java'
+    id 'dev.gradle.toolkit.ci-cd-standard'
+    id 'dev.gradle.toolkit.sbom-generation'
+    id 'dev.gradle.toolkit.build-provenance'
+    id 'dev.gradle.toolkit.build-performance'
+}
+
+group = 'com.example'
+version = '1.0.0'
+
+dependencies {
+    implementation 'org.apache.commons:commons-lang3:3.18.0'
+}
+
+buildMetadata {
+    attributes.put('git.commit', gitMetadata.commit)
+    attributes.put('ci.provider', ciEnvironment.provider.map { it.name() })
+}
+
+tasks.register('pipeline') {
+    group = 'build'
+    description = 'Builds the project and everything that a delivery pipeline archives with it.'
+    dependsOn 'build', 'ciMetadata', 'generateSbom', 'generateProvenance'
+}

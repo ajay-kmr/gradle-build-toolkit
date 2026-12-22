@@ -1,0 +1,13 @@
+plugins {
+    id 'toolkit.java'
+}
+
+description = 'Internal TestKit fixtures for toolkit plugin tests'
+
+dependencies {
+    api gradleTestKit()
+}
+
+tasks.named('test') {
+    systemProperty 'toolkit.testkit.dir', rootProject.layout.projectDirectory.dir('.gradle/testkit').asFile.path
+}

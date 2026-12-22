@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Retry failed tests a configurable number of times, by default only in CI'
+
+gradlePlugin {
+    plugins {
+        testretry {
+            id = "${rootProject.group}.test-retry"
+            implementationClass = 'dev.gradle.toolkit.testing.testretry.TestRetryPlugin'
+            displayName = 'test-retry'
+            description = 'Retry failed tests a configurable number of times, by default only in CI'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+    implementation project(':plugins:ci-cd:ci-detection')
+    implementation libs.test.retry.plugin
+}

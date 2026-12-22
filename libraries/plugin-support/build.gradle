@@ -1,0 +1,10 @@
+plugins {
+    id 'toolkit.library'
+}
+
+description = 'Shared code of the plugins that needs the Gradle API'
+
+dependencies {
+    // Plugins get it from Gradle. The published library must not bring a Gradle version along.
+    compileOnly gradleApi()
+}

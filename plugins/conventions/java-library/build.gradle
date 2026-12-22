@@ -1,0 +1,25 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Compose Gradle\'s Java library plugin with test-conventions, test-coverage, code-quality, build-reproducibility, maven-publishing and task-aliases'
+
+gradlePlugin {
+    plugins {
+        javalibrary {
+            id = "${rootProject.group}.java-library"
+            implementationClass = 'dev.gradle.toolkit.conventions.javalibrary.JavaLibraryPlugin'
+            displayName = 'java-library'
+            description = 'Compose Gradle\'s Java library plugin with test-conventions, test-coverage, code-quality, build-reproducibility, maven-publishing and task-aliases'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:testing:test-conventions')
+    implementation project(':plugins:testing:test-coverage')
+    implementation project(':plugins:quality:code-quality')
+    implementation project(':plugins:build:build-reproducibility')
+    implementation project(':plugins:build:task-aliases')
+    implementation project(':plugins:publishing:maven-publishing')
+}

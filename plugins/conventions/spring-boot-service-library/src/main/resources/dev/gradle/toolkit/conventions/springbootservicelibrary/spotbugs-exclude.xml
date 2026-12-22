@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Used when the repository has no config/quality/spotbugs-exclude.xml. -->
+<FindBugsFilter>
+    <!-- Spring beans keep the collaborators they are given, and hand out the objects they hold. -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+</FindBugsFilter>

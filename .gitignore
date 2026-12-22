@@ -1,0 +1,57 @@
+# Gradle
+.gradle/
+build/
+**/build/
+# "build" is also a plugin category and Java package: keep those sources, still ignore build output
+!/plugins/build/
+!/plugins/build/*/src/**/build/
+
+# Java
+*.class
+hs_err_pid*.log
+replay_pid*.log
+*.hprof
+*.jfr
+
+# Groovy
+.groovy/
+
+# Spring Boot
+HELP.md
+application-local.yml
+application-local.yaml
+application-local.properties
+*.pid
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+.metadata/
+.loadpath
+.recommenders/
+.factorypath
+.apt_generated/
+.apt_generated_tests/
+*.launch
+bin/
+# Keep a source package named "bin"
+!**/src/**/bin/
+
+# Spring Tool Suite
+.springBeans
+.sts4-cache/
+
+# Logs and secrets
+*.log
+.env
+
+# OS
+.DS_Store

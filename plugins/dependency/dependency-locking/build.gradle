@@ -1,0 +1,16 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Activate Gradle dependency locking on resolvable classpaths with a configurable lock mode'
+
+gradlePlugin {
+    plugins {
+        dependencylocking {
+            id = "${rootProject.group}.dependency-locking"
+            implementationClass = 'dev.gradle.toolkit.dependency.dependencylocking.DependencyLockingPlugin'
+            displayName = 'dependency-locking'
+            description = 'Activate Gradle dependency locking on resolvable classpaths with a configurable lock mode'
+        }
+    }
+}

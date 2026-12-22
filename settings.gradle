@@ -1,0 +1,61 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'gradle-build-toolkit'
+
+includeBuild('build-logic')
+
+// Internal TestKit fixtures; not part of the catalog and never published
+include('test-support')
+
+// Shared implementation libraries
+[
+        'git-utils', 'properties-utils', 'metadata-utils', 'file-utils',
+        'json-utils', 'yaml-utils', 'process-utils', 'archive-utils',
+        'version-utils', 'environment-utils', 'validation-utils',
+        'plugin-support'
+].each { include("libraries:${it}") }
+
+// Independently consumable plugins, grouped by capability
+def pluginModules = [
+        'git'          : ['git-metadata', 'git-versioning', 'git-changelog', 'git-validation', 'git-hooks'],
+        'ci-cd'        : ['ci-detection', 'build-metadata', 'release-automation'],
+        'project'      : ['properties-extractor', 'properties-validator', 'environment-config', 'project-report'],
+        'dependency'   : ['dependency-policy', 'dependency-locking', 'dependency-updates', 'dependency-report', 'dependency-security', 'license-compliance'],
+        'testing'      : ['test-conventions', 'integration-test', 'test-reporting', 'test-coverage', 'test-retry', 'test-fixtures'],
+        'quality'      : ['code-quality', 'static-analysis', 'license-header', 'documentation-check'],
+        'build'        : ['build-cache', 'build-performance', 'build-reproducibility', 'build-compatibility', 'task-aliases'],
+        'security'     : ['secret-detection', 'sbom-generation', 'artifact-signing', 'build-provenance'],
+        'publishing'   : ['maven-publishing', 'artifact-publishing', 'container-publishing', 'helm-publishing'],
+        'container'    : ['docker-conventions', 'container-security'],
+        'documentation': ['readme-generator', 'api-documentation'],
+        'utilities'    : ['file-operations', 'archive-operations', 'data-operations', 'process-execution'],
+        'conventions'  : ['java-application', 'java-library', 'spring-boot-application', 'spring-boot-library', 'spring-boot-service-library', 'spring-boot-service-application', 'ci-cd-standard', 'release-standard', 'settings']
+]
+
+pluginModules.each { category, modules ->
+    modules.each { moduleName ->
+        include("plugins:${category}:${moduleName}")
+    }
+}
+
+// Give nested projects their physical directories.
+project(':libraries').projectDir = file('libraries')
+pluginModules.each { category, modules ->
+    modules.each { moduleName ->
+        def path = ":plugins:${category}:${moduleName}"
+        project(path).projectDir = file("plugins/${category}/${moduleName}")
+    }
+}

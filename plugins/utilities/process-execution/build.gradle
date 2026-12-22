@@ -1,0 +1,21 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Provide a typed task running an executable with an argument list, timeout and allowed exit codes'
+
+gradlePlugin {
+    plugins {
+        processexecution {
+            id = "${rootProject.group}.process-execution"
+            implementationClass = 'dev.gradle.toolkit.utilities.processexecution.ProcessExecutionPlugin'
+            displayName = 'process-execution'
+            description = 'Provide a typed task running an executable with an argument list, timeout and allowed exit codes'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:process-utils')
+    implementation project(':libraries:file-utils')
+}

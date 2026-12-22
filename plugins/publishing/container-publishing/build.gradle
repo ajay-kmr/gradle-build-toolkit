@@ -1,0 +1,25 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Push configured image tags through an explicit task that requires opt-in'
+
+gradlePlugin {
+    plugins {
+        containerpublishing {
+            id = "${rootProject.group}.container-publishing"
+            implementationClass = 'dev.gradle.toolkit.publishing.containerpublishing.ContainerPublishingPlugin'
+            displayName = 'container-publishing'
+            description = 'Push configured image tags through an explicit task that requires opt-in'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+    implementation libs.jib.plugin
+}
+
+tasks.named('test') {
+    systemProperty 'spring.boot.version', libs.versions.spring.boot.get()
+}

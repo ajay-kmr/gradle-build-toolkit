@@ -1,0 +1,26 @@
+plugins {
+    id 'base'
+}
+
+group = providers.gradleProperty('toolkitGroup').get()
+version = providers.gradleProperty('toolkitVersion').getOrElse('0.1.0-SNAPSHOT')
+
+allprojects {
+    group = rootProject.group
+    version = rootProject.version
+}
+
+def modulePaths = subprojects
+        .collect { it.path }
+        .sort()
+
+tasks.register('printModuleInventory') {
+    group = 'help'
+    description = 'Prints all included Gradle Build Toolkit modules.'
+
+    doLast {
+        modulePaths.each { modulePath ->
+            println modulePath
+        }
+    }
+}

@@ -1,0 +1,21 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Write a machine-readable summary of test results, including when tests fail'
+
+gradlePlugin {
+    plugins {
+        testreporting {
+            id = "${rootProject.group}.test-reporting"
+            implementationClass = 'dev.gradle.toolkit.testing.testreporting.TestReportingPlugin'
+            displayName = 'test-reporting'
+            description = 'Write a machine-readable summary of test results, including when tests fail'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:json-utils')
+    implementation project(':libraries:file-utils')
+}

@@ -1,0 +1,16 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Configure archives with stable entry order, timestamps and permissions'
+
+gradlePlugin {
+    plugins {
+        buildreproducibility {
+            id = "${rootProject.group}.build-reproducibility"
+            implementationClass = 'dev.gradle.toolkit.build.buildreproducibility.BuildReproducibilityPlugin'
+            displayName = 'build-reproducibility'
+            description = 'Configure archives with stable entry order, timestamps and permissions'
+        }
+    }
+}

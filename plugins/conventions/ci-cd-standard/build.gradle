@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Compose git-metadata, ci-detection and build-metadata'
+
+gradlePlugin {
+    plugins {
+        cicdstandard {
+            id = "${rootProject.group}.ci-cd-standard"
+            implementationClass = 'dev.gradle.toolkit.conventions.cicdstandard.CiCdStandardPlugin'
+            displayName = 'ci-cd-standard'
+            description = 'Compose git-metadata, ci-detection and build-metadata'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:git:git-metadata')
+    implementation project(':plugins:ci-cd:ci-detection')
+    implementation project(':plugins:ci-cd:build-metadata')
+}

@@ -1,0 +1,21 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Compose spring-boot-application and static-analysis with service defaults that the repository can override in gradle.properties and config/quality'
+
+gradlePlugin {
+    plugins {
+        springbootserviceapplication {
+            id = "${rootProject.group}.spring-boot-service-application"
+            implementationClass = 'dev.gradle.toolkit.conventions.springbootserviceapplication.SpringBootServiceApplicationPlugin'
+            displayName = 'spring-boot-service-application'
+            description = 'Compose spring-boot-application and static-analysis with service defaults that the repository can override in gradle.properties and config/quality'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:conventions:spring-boot-application')
+    implementation project(':plugins:conventions:spring-boot-service-library')
+}

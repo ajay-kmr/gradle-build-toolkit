@@ -1,0 +1,24 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Compose publishing, signing, SBOM and provenance for releases'
+
+gradlePlugin {
+    plugins {
+        releasestandard {
+            id = "${rootProject.group}.release-standard"
+            implementationClass = 'dev.gradle.toolkit.conventions.releasestandard.ReleaseStandardPlugin'
+            displayName = 'release-standard'
+            description = 'Compose publishing, signing, SBOM and provenance for releases'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+    implementation project(':plugins:publishing:maven-publishing')
+    implementation project(':plugins:security:artifact-signing')
+    implementation project(':plugins:security:sbom-generation')
+    implementation project(':plugins:security:build-provenance')
+}

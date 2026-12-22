@@ -1,0 +1,16 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Check the running Gradle and Java versions against configured ranges'
+
+gradlePlugin {
+    plugins {
+        buildcompatibility {
+            id = "${rootProject.group}.build-compatibility"
+            implementationClass = 'dev.gradle.toolkit.build.buildcompatibility.BuildCompatibilityPlugin'
+            displayName = 'build-compatibility'
+            description = 'Check the running Gradle and Java versions against configured ranges'
+        }
+    }
+}

@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Install configured hooks only through an explicit installGitHooks task, and MUST NOT overwrite a hook it did not create unless told to'
+
+gradlePlugin {
+    plugins {
+        githooks {
+            id = "${rootProject.group}.git-hooks"
+            implementationClass = 'dev.gradle.toolkit.git.githooks.GitHooksPlugin'
+            displayName = 'git-hooks'
+            description = 'Install configured hooks only through an explicit installGitHooks task, and MUST NOT overwrite a hook it did not create unless told to'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:git-utils')
+}

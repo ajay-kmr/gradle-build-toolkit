@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Provide typed copy, token replacement and checksum tasks whose outputs stay inside a declared directory'
+
+gradlePlugin {
+    plugins {
+        fileoperations {
+            id = "${rootProject.group}.file-operations"
+            implementationClass = 'dev.gradle.toolkit.utilities.fileoperations.FileOperationsPlugin'
+            displayName = 'file-operations'
+            description = 'Provide typed copy, token replacement and checksum tasks whose outputs stay inside a declared directory'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:file-utils')
+}

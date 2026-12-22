@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Verify that configured documents exist and that their relative links resolve'
+
+gradlePlugin {
+    plugins {
+        documentationcheck {
+            id = "${rootProject.group}.documentation-check"
+            implementationClass = 'dev.gradle.toolkit.quality.documentationcheck.DocumentationCheckPlugin'
+            displayName = 'documentation-check'
+            description = 'Verify that configured documents exist and that their relative links resolve'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:validation-utils')
+}

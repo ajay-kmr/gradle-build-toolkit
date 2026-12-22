@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Report dependency licences and fail when a licence is not in the configured allow list'
+
+gradlePlugin {
+    plugins {
+        licensecompliance {
+            id = "${rootProject.group}.license-compliance"
+            implementationClass = 'dev.gradle.toolkit.dependency.licensecompliance.LicenseCompliancePlugin'
+            displayName = 'license-compliance'
+            description = 'Report dependency licences and fail when a licence is not in the configured allow list'
+        }
+    }
+}
+
+dependencies {
+    implementation libs.license.report.plugin
+    implementation project(':libraries:json-utils')
+    implementation project(':libraries:file-utils')
+}

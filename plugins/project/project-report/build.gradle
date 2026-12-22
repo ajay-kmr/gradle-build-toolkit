@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Write a Markdown report of the project\'s coordinates, applied plugins, modules and declared dependencies, without resolving configurations'
+
+gradlePlugin {
+    plugins {
+        projectreport {
+            id = "${rootProject.group}.project-report"
+            implementationClass = 'dev.gradle.toolkit.project.projectreport.ProjectReportPlugin'
+            displayName = 'project-report'
+            description = 'Write a Markdown report of the project\'s coordinates, applied plugins, modules and declared dependencies, without resolving configurations'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:file-utils')
+}

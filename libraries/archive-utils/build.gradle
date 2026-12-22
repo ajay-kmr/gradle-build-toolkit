@@ -1,0 +1,10 @@
+plugins {
+    id 'toolkit.library'
+}
+
+description = 'Archive creation and extraction'
+
+dependencies {
+    implementation project(':libraries:file-utils')
+    implementation libs.commons.compress
+}

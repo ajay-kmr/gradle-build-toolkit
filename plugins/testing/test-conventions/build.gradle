@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Configure Java test tasks for JUnit Platform with the launcher available, and consistent logging'
+
+gradlePlugin {
+    plugins {
+        testconventions {
+            id = "${rootProject.group}.test-conventions"
+            implementationClass = 'dev.gradle.toolkit.testing.testconventions.TestConventionsPlugin'
+            displayName = 'test-conventions'
+            description = 'Configure Java test tasks for JUnit Platform with the launcher available, and consistent logging'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+}

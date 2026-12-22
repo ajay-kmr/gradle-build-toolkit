@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Compose java-application with the Spring Boot plugin and Boot-managed dependency versions'
+
+gradlePlugin {
+    plugins {
+        springbootapplication {
+            id = "${rootProject.group}.spring-boot-application"
+            implementationClass = 'dev.gradle.toolkit.conventions.springbootapplication.SpringBootApplicationPlugin'
+            displayName = 'spring-boot-application'
+            description = 'Compose java-application with the Spring Boot plugin and Boot-managed dependency versions'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:conventions:java-application')
+    implementation project(':plugins:testing:test-conventions')
+    implementation libs.spring.boot.plugin
+}

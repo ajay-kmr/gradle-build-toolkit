@@ -1,0 +1,24 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Compose Gradle\'s application plugin with test-conventions, test-coverage, code-quality, build-reproducibility and task-aliases'
+
+gradlePlugin {
+    plugins {
+        javaapplication {
+            id = "${rootProject.group}.java-application"
+            implementationClass = 'dev.gradle.toolkit.conventions.javaapplication.JavaApplicationPlugin'
+            displayName = 'java-application'
+            description = 'Compose Gradle\'s application plugin with test-conventions, test-coverage, code-quality, build-reproducibility and task-aliases'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:testing:test-conventions')
+    implementation project(':plugins:testing:test-coverage')
+    implementation project(':plugins:quality:code-quality')
+    implementation project(':plugins:build:build-reproducibility')
+    implementation project(':plugins:build:task-aliases')
+}

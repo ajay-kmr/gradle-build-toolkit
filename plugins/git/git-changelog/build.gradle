@@ -1,0 +1,21 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Generate a Markdown changelog for a configurable commit range, grouped by Conventional Commit type'
+
+gradlePlugin {
+    plugins {
+        gitchangelog {
+            id = "${rootProject.group}.git-changelog"
+            implementationClass = 'dev.gradle.toolkit.git.gitchangelog.GitChangelogPlugin'
+            displayName = 'git-changelog'
+            description = 'Generate a Markdown changelog for a configurable commit range, grouped by Conventional Commit type'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:git-utils')
+    implementation project(':libraries:file-utils')
+}

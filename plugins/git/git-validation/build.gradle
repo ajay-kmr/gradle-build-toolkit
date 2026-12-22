@@ -1,0 +1,21 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Provide a validateGit task checking configured rules for branch name, commit message and clean working tree'
+
+gradlePlugin {
+    plugins {
+        gitvalidation {
+            id = "${rootProject.group}.git-validation"
+            implementationClass = 'dev.gradle.toolkit.git.gitvalidation.GitValidationPlugin'
+            displayName = 'git-validation'
+            description = 'Provide a validateGit task checking configured rules for branch name, commit message and clean working tree'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:git-utils')
+    implementation project(':libraries:validation-utils')
+}

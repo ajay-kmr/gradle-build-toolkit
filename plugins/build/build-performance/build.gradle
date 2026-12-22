@@ -1,0 +1,21 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Write task durations and outcomes for the build to a report, and remain configuration-cache compatible'
+
+gradlePlugin {
+    plugins {
+        buildperformance {
+            id = "${rootProject.group}.build-performance"
+            implementationClass = 'dev.gradle.toolkit.build.buildperformance.BuildPerformancePlugin'
+            displayName = 'build-performance'
+            description = 'Write task durations and outcomes for the build to a report, and remain configuration-cache compatible'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:json-utils')
+    implementation project(':libraries:file-utils')
+}

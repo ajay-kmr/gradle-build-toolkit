@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Publish configured extra files as Maven artifacts with explicit classifiers'
+
+gradlePlugin {
+    plugins {
+        artifactpublishing {
+            id = "${rootProject.group}.artifact-publishing"
+            implementationClass = 'dev.gradle.toolkit.publishing.artifactpublishing.ArtifactPublishingPlugin'
+            displayName = 'artifact-publishing'
+            description = 'Publish configured extra files as Maven artifacts with explicit classifiers'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:publishing:maven-publishing')
+}

@@ -1,0 +1,13 @@
+// Convention for modules in libraries/.
+plugins {
+    id 'toolkit.java'
+    id 'toolkit.publishing'
+}
+
+publishing {
+    publications {
+        library(MavenPublication) {
+            from components.java
+        }
+    }
+}

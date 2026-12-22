@@ -1,0 +1,30 @@
+import toolkit.support.FunctionalTestLimit
+import toolkit.support.TestKitDirectory
+
+// Convention for modules in plugins/.
+plugins {
+    id 'toolkit.java'
+    id 'java-gradle-plugin'
+    id 'toolkit.publishing'
+}
+
+def functionalTestLimit = gradle.sharedServices.registerIfAbsent('functionalTestLimit', FunctionalTestLimit) {
+    maxParallelUsages = 2
+}
+
+dependencies {
+    testImplementation project(':test-support')
+}
+
+tasks.withType(ValidatePlugins).configureEach {
+    enableStricterValidation = true
+}
+
+def toolkitGroup = rootProject.group.toString()
+def testKitDirectory = rootProject.layout.projectDirectory.dir('.gradle/testkit').asFile.path
+
+tasks.withType(Test).configureEach {
+    usesService(functionalTestLimit)
+    systemProperty 'toolkit.group', toolkitGroup
+    jvmArgumentProviders.add(new TestKitDirectory(testKitDirectory))
+}

@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Scan dependencies for known vulnerabilities through an explicit task with a configurable CVSS failure threshold'
+
+gradlePlugin {
+    plugins {
+        dependencysecurity {
+            id = "${rootProject.group}.dependency-security"
+            implementationClass = 'dev.gradle.toolkit.dependency.dependencysecurity.DependencySecurityPlugin'
+            displayName = 'dependency-security'
+            description = 'Scan dependencies for known vulnerabilities through an explicit task with a configurable CVSS failure threshold'
+        }
+    }
+}
+
+dependencies {
+    implementation libs.dependency.check.plugin
+}

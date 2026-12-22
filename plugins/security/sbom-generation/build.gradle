@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Generate a CycloneDX SBOM of runtime dependencies'
+
+gradlePlugin {
+    plugins {
+        sbomgeneration {
+            id = "${rootProject.group}.sbom-generation"
+            implementationClass = 'dev.gradle.toolkit.security.sbomgeneration.SbomGenerationPlugin'
+            displayName = 'sbom-generation'
+            description = 'Generate a CycloneDX SBOM of runtime dependencies'
+        }
+    }
+}
+
+dependencies {
+    implementation libs.cyclonedx.plugin
+}

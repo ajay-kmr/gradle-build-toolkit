@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Compose spring-boot-library and static-analysis with service defaults that the repository can override in gradle.properties and config/quality'
+
+gradlePlugin {
+    plugins {
+        springbootservicelibrary {
+            id = "${rootProject.group}.spring-boot-service-library"
+            implementationClass = 'dev.gradle.toolkit.conventions.springbootservicelibrary.SpringBootServiceLibraryPlugin'
+            displayName = 'spring-boot-service-library'
+            description = 'Compose spring-boot-library and static-analysis with service defaults that the repository can override in gradle.properties and config/quality'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:conventions:spring-boot-library')
+    implementation project(':plugins:quality:code-quality')
+    implementation project(':plugins:quality:static-analysis')
+}

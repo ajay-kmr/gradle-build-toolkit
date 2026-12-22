@@ -1,0 +1,23 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Merge a base configuration file with one for the selected environment, from properties or YAML, with the environment file taking precedence'
+
+gradlePlugin {
+    plugins {
+        environmentconfig {
+            id = "${rootProject.group}.environment-config"
+            implementationClass = 'dev.gradle.toolkit.project.environmentconfig.EnvironmentConfigPlugin'
+            displayName = 'environment-config'
+            description = 'Merge a base configuration file with one for the selected environment, from properties or YAML, with the environment file taking precedence'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:properties-utils')
+    implementation project(':libraries:yaml-utils')
+    implementation project(':libraries:json-utils')
+    implementation project(':libraries:file-utils')
+}

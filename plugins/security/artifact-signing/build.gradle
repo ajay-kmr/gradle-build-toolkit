@@ -1,0 +1,16 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Sign publications only when the consumer opts in, with keys supplied through the environment or Gradle properties'
+
+gradlePlugin {
+    plugins {
+        artifactsigning {
+            id = "${rootProject.group}.artifact-signing"
+            implementationClass = 'dev.gradle.toolkit.security.artifactsigning.ArtifactSigningPlugin'
+            displayName = 'artifact-signing'
+            description = 'Sign publications only when the consumer opts in, with keys supplied through the environment or Gradle properties'
+        }
+    }
+}

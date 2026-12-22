@@ -1,0 +1,16 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Publish the project\'s software component with sources, to a repository whose URL and credentials come from configuration'
+
+gradlePlugin {
+    plugins {
+        mavenpublishing {
+            id = "${rootProject.group}.maven-publishing"
+            implementationClass = 'dev.gradle.toolkit.publishing.mavenpublishing.MavenPublishingPlugin'
+            displayName = 'maven-publishing'
+            description = 'Publish the project\'s software component with sources, to a repository whose URL and credentials come from configuration'
+        }
+    }
+}

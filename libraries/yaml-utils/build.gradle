@@ -1,0 +1,10 @@
+plugins {
+    id 'toolkit.library'
+}
+
+description = 'YAML parsing and generation'
+
+dependencies {
+    implementation libs.jackson.databind
+    implementation libs.jackson.yaml
+}

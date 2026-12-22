@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Provide a read-only releaseCheck and a separate createReleaseTag task'
+
+gradlePlugin {
+    plugins {
+        releaseautomation {
+            id = "${rootProject.group}.release-automation"
+            implementationClass = 'dev.gradle.toolkit.cicd.releaseautomation.ReleaseAutomationPlugin'
+            displayName = 'release-automation'
+            description = 'Provide a read-only releaseCheck and a separate createReleaseTag task'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:git-utils')
+    implementation project(':libraries:version-utils')
+    implementation project(':libraries:validation-utils')
+}

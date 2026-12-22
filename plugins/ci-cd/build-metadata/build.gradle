@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Describe a project, its build, its artifacts and its deployment in JSON files'
+
+gradlePlugin {
+    plugins {
+        buildmetadata {
+            id = "${rootProject.group}.build-metadata"
+            implementationClass = 'dev.gradle.toolkit.cicd.buildmetadata.BuildMetadataPlugin'
+            displayName = 'build-metadata'
+            description = 'Describe a project, its build, its artifacts and its deployment in JSON files'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:metadata-utils')
+    implementation project(':libraries:json-utils')
+    implementation project(':libraries:file-utils')
+}

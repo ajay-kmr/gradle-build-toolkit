@@ -1,0 +1,6 @@
+# The Maven group of the repositories. Required.
+GROUP=com.example
+# Where they and the toolkit are published: a hidden directory in the workspace. 'clean-all' deletes it.
+LOCAL_REPOSITORY=.repository
+# The Gradle task with which 'run' starts the service.
+RUN_TASK=bootRun

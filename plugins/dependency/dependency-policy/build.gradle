@@ -1,0 +1,23 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Check resolved dependencies against banned modules and forbidden dynamic or snapshot versions'
+
+gradlePlugin {
+    plugins {
+        dependencypolicy {
+            id = "${rootProject.group}.dependency-policy"
+            implementationClass = 'dev.gradle.toolkit.dependency.dependencypolicy.DependencyPolicyPlugin'
+            displayName = 'dependency-policy'
+            description = 'Check resolved dependencies against banned modules and forbidden dynamic or snapshot versions'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':plugins:dependency:dependency-report')
+    implementation project(':libraries:plugin-support')
+    implementation project(':libraries:validation-utils')
+    implementation project(':libraries:file-utils')
+}

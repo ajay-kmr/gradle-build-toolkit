@@ -1,0 +1,11 @@
+plugins {
+    id 'dev.gradle.toolkit.spring-boot-application'
+}
+
+group = 'com.example'
+version = '1.0.0'
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+}

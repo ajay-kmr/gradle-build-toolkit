@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Provide branch, commit, tags and dirty state as lazy values, and a gitMetadata task that writes them to a properties file'
+
+gradlePlugin {
+    plugins {
+        gitmetadata {
+            id = "${rootProject.group}.git-metadata"
+            implementationClass = 'dev.gradle.toolkit.git.gitmetadata.GitMetadataPlugin'
+            displayName = 'git-metadata'
+            description = 'Provide branch, commit, tags and dirty state as lazy values, and a gitMetadata task that writes them to a properties file'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:git-utils')
+    implementation project(':libraries:properties-utils')
+    implementation project(':libraries:file-utils')
+}

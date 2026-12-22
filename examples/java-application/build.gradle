@@ -1,0 +1,23 @@
+plugins {
+    id 'dev.gradle.toolkit.java-application'
+    id 'dev.gradle.toolkit.integration-test'
+}
+
+group = 'com.example'
+version = '1.0.0'
+
+application {
+    mainClass = 'com.example.greeter.Main'
+}
+
+testCoverage {
+    minimumLineCoverage = 0.50
+}
+
+// Own names for tasks, here for a team that is used to Maven
+taskAliases {
+    alias 'package', 'test', 'assemble'
+    alias 'verify', 'build'
+    alias 'install', 'build'
+    alias 'start', 'run'
+}

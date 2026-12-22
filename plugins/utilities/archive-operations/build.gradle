@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Provide typed tasks to create and extract ZIP and TAR.GZ archives'
+
+gradlePlugin {
+    plugins {
+        archiveoperations {
+            id = "${rootProject.group}.archive-operations"
+            implementationClass = 'dev.gradle.toolkit.utilities.archiveoperations.ArchiveOperationsPlugin'
+            displayName = 'archive-operations'
+            description = 'Provide typed tasks to create and extract ZIP and TAR.GZ archives'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:archive-utils')
+}

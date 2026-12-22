@@ -1,0 +1,16 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Run Gradle tasks under names that the project chooses'
+
+gradlePlugin {
+    plugins {
+        taskaliases {
+            id = "${rootProject.group}.task-aliases"
+            implementationClass = 'dev.gradle.toolkit.build.taskaliases.TaskAliasesPlugin'
+            displayName = 'task-aliases'
+            description = 'Run Gradle tasks under names that the project chooses'
+        }
+    }
+}

@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Report available newer versions through an explicit task and by default ignore pre-release candidates'
+
+gradlePlugin {
+    plugins {
+        dependencyupdates {
+            id = "${rootProject.group}.dependency-updates"
+            implementationClass = 'dev.gradle.toolkit.dependency.dependencyupdates.DependencyUpdatesPlugin'
+            displayName = 'dependency-updates'
+            description = 'Report available newer versions through an explicit task and by default ignore pre-release candidates'
+        }
+    }
+}
+
+dependencies {
+    implementation libs.gradle.versions.plugin
+}

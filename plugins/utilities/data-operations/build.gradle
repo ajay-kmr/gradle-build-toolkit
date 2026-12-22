@@ -1,0 +1,22 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Validate, merge and convert JSON and YAML files'
+
+gradlePlugin {
+    plugins {
+        dataoperations {
+            id = "${rootProject.group}.data-operations"
+            implementationClass = 'dev.gradle.toolkit.utilities.dataoperations.DataOperationsPlugin'
+            displayName = 'data-operations'
+            description = 'Validate, merge and convert JSON and YAML files'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:json-utils')
+    implementation project(':libraries:yaml-utils')
+    implementation project(':libraries:file-utils')
+}
