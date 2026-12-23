@@ -143,7 +143,8 @@ public final class Archives {
         InputStream in = new BufferedInputStream(Files.newInputStream(archive));
         try {
             return format == ArchiveFormat.ZIP ? new ZipArchiveInputStream(in)
-                    : new TarArchiveInputStream(new GzipCompressorInputStream(in, true));
+                    : new TarArchiveInputStream(
+                    GzipCompressorInputStream.builder().setInputStream(in).setDecompressConcatenated(true).get());
         } catch (IOException e) {
             in.close();
             throw e;

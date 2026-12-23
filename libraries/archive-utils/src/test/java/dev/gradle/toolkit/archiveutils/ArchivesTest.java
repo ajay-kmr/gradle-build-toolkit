@@ -9,10 +9,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -44,6 +46,27 @@ class ArchivesTest {
         assertArrayEquals(Files.readAllBytes(first), Files.readAllBytes(second));
         assertEquals(List.of("a.txt", "d/b.txt"), Archives.list(first));
         Archives.extract(first, dir.resolve("out"), ArchiveLimits.DEFAULT);
+        assertEquals("b", Files.readString(dir.resolve("out/d/b.txt")));
+    }
+
+    @Test
+    void readsTarOfSeveralGzipMembers() throws IOException {
+        Path archive = dir.resolve("x.tar.gz");
+        Archives.create(source(), archive);
+        byte[] tar;
+        try (InputStream in = new GZIPInputStream(Files.newInputStream(archive))) {
+            tar = in.readAllBytes();
+        }
+        // Some tools, such as bgzip, write a file as several members, one after the other.
+        try (OutputStream file = Files.newOutputStream(archive)) {
+            for (int start = 0; start < tar.length; start += 700) {
+                GZIPOutputStream member = new GZIPOutputStream(file);
+                member.write(tar, start, Math.min(700, tar.length - start));
+                member.finish();
+            }
+        }
+        assertEquals(List.of("a.txt", "d/b.txt"), Archives.list(archive));
+        Archives.extract(archive, dir.resolve("out"), ArchiveLimits.DEFAULT);
         assertEquals("b", Files.readString(dir.resolve("out/d/b.txt")));
     }
 
