@@ -52,3 +52,7 @@
 - The Spring Boot conventions use Spring Boot 4.2.1.
 - New tool `tools/gradle-workspace`: builds, tests and runs many Gradle repositories in dependency order, and runs a Git
   command in all of them. It comes from `medharyx-developer-toolkit` (then `medharyx-build-scripts`), commit `172969a`.
+- `application-local.yml`, `application-local.yaml` and `application-local.properties` no longer get into JARs, WARs, other
+  archives or container images. The Java and Spring Boot conventions, `maven-publishing`, `docker-conventions` and
+  `container-publishing` leave them out. An executable JAR started with the profile `local` needs the file from outside, or a build
+  with `-PincludeLocalConfiguration=true`.

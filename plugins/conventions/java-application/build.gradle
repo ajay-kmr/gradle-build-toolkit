@@ -16,6 +16,7 @@ gradlePlugin {
 }
 
 dependencies {
+    implementation project(':libraries:plugin-support')
     implementation project(':plugins:testing:test-conventions')
     implementation project(':plugins:testing:test-coverage')
     implementation project(':plugins:quality:code-quality')

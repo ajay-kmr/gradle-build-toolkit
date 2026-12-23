@@ -36,3 +36,7 @@ mavenPublishing {
 - Define your own names for tasks in the `taskAliases` block; see [task-aliases](../../build/task-aliases/README.md).
 - Without `repositoryUrl`, `publish` succeeds but uploads nothing.
 - It sets no toolchain. Set `java.toolchain` yourself.
+- `application-local.yml`, `application-local.yaml` and `application-local.properties` are left out of
+  every archive, since they often hold passwords. They stay in `build/resources`, so running and testing still use them.
+  An archive that was built before still has them: rebuild it. To pack them for your own machine, build with
+  `-PincludeLocalConfiguration=true`; the build then warns, and the archive must not be shared.

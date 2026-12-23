@@ -1,6 +1,7 @@
 package dev.gradle.toolkit.container.dockerconventions;
 
 import dev.gradle.toolkit.pluginsupport.ContainerImages;
+import dev.gradle.toolkit.pluginsupport.LocalConfiguration;
 import org.gradle.api.JavaVersion;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
@@ -18,6 +19,7 @@ import java.util.List;
 public final class DockerConventionsPlugin implements Plugin<Project> {
     @Override
     public void apply(Project project) {
+        LocalConfiguration.excludeFromArchives(project);
         DockerConventionsExtension extension =
                 project.getExtensions().create("dockerConventions", DockerConventionsExtension.class);
         extension.getExecutable().convention("docker");

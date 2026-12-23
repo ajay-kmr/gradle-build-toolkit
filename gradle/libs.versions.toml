@@ -9,6 +9,10 @@ cyclonedx-plugin = "3.6.1"
 dependency-check-plugin = "13.1.0"
 helm-plugin = "3.3.1"
 jib-plugin = "3.5.6"
+# What this version of the Jib plugin brings along; only compiled against
+jib-build-plan = "0.4.0"
+jib-extension-api = "0.4.0"
+jib-extension-common = "0.2.0"
 license-report-plugin = "3.1.6"
 spotbugs-plugin = "6.5.15"
 spotless-plugin = "8.12.0"
@@ -29,6 +33,9 @@ cyclonedx-plugin = { module = "org.cyclonedx:cyclonedx-gradle-plugin", version.r
 dependency-check-plugin = { module = "org.owasp:dependency-check-gradle", version.ref = "dependency-check-plugin" }
 helm-plugin = { module = "io.github.build-extensions-oss.helm:helm-plugin", version.ref = "helm-plugin" }
 jib-plugin = { module = "com.google.cloud.tools:jib-gradle-plugin", version.ref = "jib-plugin" }
+jib-build-plan = { module = "com.google.cloud.tools:jib-build-plan", version.ref = "jib-build-plan" }
+jib-extension-api = { module = "com.google.cloud.tools:jib-gradle-plugin-extension-api", version.ref = "jib-extension-api" }
+jib-extension-common = { module = "com.google.cloud.tools:jib-plugins-extension-common", version.ref = "jib-extension-common" }
 license-report-plugin = { module = "com.github.jk1:gradle-license-report", version.ref = "license-report-plugin" }
 spotbugs-plugin = { module = "com.github.spotbugs.snom:spotbugs-gradle-plugin", version.ref = "spotbugs-plugin" }
 spotless-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless-plugin" }

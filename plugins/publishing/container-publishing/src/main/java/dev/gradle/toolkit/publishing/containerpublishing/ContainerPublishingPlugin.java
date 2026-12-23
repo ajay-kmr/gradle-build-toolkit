@@ -1,8 +1,10 @@
 package dev.gradle.toolkit.publishing.containerpublishing;
 
+import com.google.cloud.tools.jib.gradle.ExtensionParameters;
 import com.google.cloud.tools.jib.gradle.JibExtension;
 import com.google.cloud.tools.jib.gradle.JibPlugin;
 import dev.gradle.toolkit.pluginsupport.ContainerImages;
+import dev.gradle.toolkit.pluginsupport.LocalConfiguration;
 import dev.gradle.toolkit.pluginsupport.Prerequisites;
 import org.gradle.api.JavaVersion;
 import org.gradle.api.Plugin;
@@ -22,6 +24,8 @@ public final class ContainerPublishingPlugin implements Plugin<Project> {
 
     @Override
     public void apply(Project project) {
+        // Jib packs the JAR if its containerizingMode is "packaged".
+        LocalConfiguration.excludeFromArchives(project);
         Prerequisites.warnWithoutJava(project, "container-publishing");
         ProviderFactory providers = project.getProviders();
         ContainerPublishingExtension extension =
@@ -70,6 +74,12 @@ public final class ContainerPublishingPlugin implements Plugin<Project> {
         if (extension.getUsername().isPresent() && extension.getPassword().isPresent()) {
             jib.getTo().getAuth().setUsername(extension.getUsername());
             jib.getTo().getAuth().setPassword(extension.getPassword());
+        }
+        if (!LocalConfiguration.isIncluded(project)) {
+            // Added last, it also sees what the extensions of the project add.
+            ExtensionParameters filter = new ExtensionParameters();
+            filter.setImplementation(LocalConfigurationFilter.class.getName());
+            jib.getPluginExtensions().add(filter);
         }
     }
 

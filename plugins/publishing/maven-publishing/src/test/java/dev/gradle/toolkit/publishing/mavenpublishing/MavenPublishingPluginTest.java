@@ -6,11 +6,15 @@ import org.gradle.testkit.runner.TaskOutcome;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MavenPublishingPluginTest {
@@ -106,5 +110,18 @@ class MavenPublishingPluginTest {
         TestBuild build = build("mavenPublishing { repositoryUrl = 'https://repo.invalid/maven' }");
         build.run("assemble");
         assertTrue(build.fail("publish").getOutput().contains("internalUsername"));
+    }
+
+    @Test
+    void publishesNoLocalConfiguration() throws IOException {
+        build("mavenPublishing { repositoryUrl = file('rel').toURI().toString() }")
+                .file("src/main/resources/application.yml", "a: b")
+                .file("src/main/resources/application-local.yml", "a: b").run("publish");
+        for (String file : new String[]{"consumer-1.jar", "consumer-1-sources.jar"}) {
+            try (ZipFile zip = new ZipFile(dir.resolve("rel/g/consumer/1/" + file).toFile())) {
+                assertNotNull(zip.getEntry("application.yml"), file);
+                assertNull(zip.getEntry("application-local.yml"), file);
+            }
+        }
     }
 }

@@ -54,3 +54,6 @@ In the `containerPublishing` block:
 - Without user name and password, Jib uses the credentials of your Docker configuration. Further options are in the
   `jib` block.
 - Verified against a stand-in registry, not a real one.
+- `application-local.yml`, `application-local.yaml` and `application-local.properties` are left out of
+  the image, since they often hold passwords. This also holds for files in `src/main/jib` and from other Jib extensions.
+  `-PincludeLocalConfiguration=true` packs them; never push such an image.

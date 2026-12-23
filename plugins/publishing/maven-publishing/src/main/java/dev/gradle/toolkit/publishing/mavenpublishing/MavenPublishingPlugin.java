@@ -1,5 +1,6 @@
 package dev.gradle.toolkit.publishing.mavenpublishing;
 
+import dev.gradle.toolkit.pluginsupport.LocalConfiguration;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
 import org.gradle.api.artifacts.repositories.PasswordCredentials;
@@ -40,6 +41,7 @@ public final class MavenPublishingPlugin implements Plugin<Project> {
         extension.getLicenseUrl().convention(project.getProviders().gradleProperty("pomLicenseUrl"));
         extension.getScmUrl().convention(project.getProviders().gradleProperty("pomScmUrl"));
         extension.getDevelopers().configureEach(developer -> developer.getFullName().convention(developer.getName()));
+        LocalConfiguration.excludeFromArchives(project);
         project.getPluginManager().apply(MavenPublishPlugin.class);
         PublishingExtension publishing = project.getExtensions().getByType(PublishingExtension.class);
         project.getPluginManager().withPlugin("java", plugin -> {

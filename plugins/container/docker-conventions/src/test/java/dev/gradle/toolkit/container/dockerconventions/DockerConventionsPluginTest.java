@@ -6,11 +6,15 @@ import org.gradle.testkit.runner.TaskOutcome;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.zip.ZipFile;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DockerConventionsPluginTest {
@@ -95,5 +99,15 @@ class DockerConventionsPluginTest {
         String output = build.run("dockerBuild").getOutput();
         assertFalse(output.contains(":prepareDockerContext"), output);
         assertTrue(build.read("stubs/docker.args").contains("--file\n" + dir.resolve("My.Dockerfile") + "\n"));
+    }
+
+    @Test
+    void keepsLocalConfigurationOutOfTheImage() throws IOException {
+        build("").file("src/main/resources/application.yml", "a: b")
+                .file("src/main/resources/application-local.yml", "a: b").run("dockerBuild");
+        try (ZipFile jar = new ZipFile(dir.resolve("build/docker/app.jar").toFile())) {
+            assertNotNull(jar.getEntry("application.yml"));
+            assertNull(jar.getEntry("application-local.yml"));
+        }
     }
 }

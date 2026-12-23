@@ -52,3 +52,6 @@ In the `dockerConventions` block:
   `spring-boot-library` convention, `dockerBuild` is skipped and says so. It still runs with a `dockerfile` or
   `jar` that the project sets itself.
 - To publish images without Docker, use `container-publishing`.
+- `application-local.yml`, `application-local.yaml` and `application-local.properties` are left out of
+  the JAR, since they often hold passwords. With a Dockerfile of your own, list them in `.dockerignore`: Docker copies
+  what that file asks for. `-PincludeLocalConfiguration=true` packs them, for an image that stays on your machine.

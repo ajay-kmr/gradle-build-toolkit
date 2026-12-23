@@ -34,3 +34,7 @@ dependencies {
 - The executable JAR is `build/libs/<name>-<version>.jar`.
 - The JUnit version is the one Spring Boot manages, not the default of `test-conventions`. To use another, set
   `testConventions { junitVersion = '...' }`; a version older than Spring Boot's has no effect.
+- `application-local.yml` and the like are not packed; see [java-application](../java-application/README.md). `bootRun`
+  still uses them with the profile `local`: `./gradlew bootRun --args='--spring.profiles.active=local'`. An executable JAR
+  needs them from outside, for example with `--spring.config.additional-location=file:src/main/resources/`, or has to be
+  built with `-PincludeLocalConfiguration=true`.

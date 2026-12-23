@@ -18,6 +18,10 @@ gradlePlugin {
 dependencies {
     implementation project(':libraries:plugin-support')
     implementation libs.jib.plugin
+    // The Jib plugin brings these along at run time.
+    compileOnly libs.jib.extension.api
+    compileOnly libs.jib.extension.common
+    compileOnly libs.jib.build.plan
 }
 
 tasks.named('test') {

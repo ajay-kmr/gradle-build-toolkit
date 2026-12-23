@@ -64,3 +64,5 @@ In the `mavenPublishing` block:
 - Credentials are the Gradle properties `internalUsername` and `internalPassword`, for example set as
   `ORG_GRADLE_PROJECT_internalUsername`. Never commit them.
 - Plain `http://` repositories are rejected by Gradle.
+- `application-local.yml`, `application-local.yaml` and `application-local.properties` are left out of
+  every archive of the project, since they often hold passwords. Never publish with `-PincludeLocalConfiguration=true`.
