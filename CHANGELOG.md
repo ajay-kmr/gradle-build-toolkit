@@ -59,3 +59,5 @@
 - `spring-boot-service-library` and `spring-boot-service-application` have the tasks `fastTest`, `mediumTest`, `slowTest`
   and `verySlowTest`. They run the test classes by the JUnit tags `medium`, `slow` and `very-slow`. `test` still runs
   all tests.
+- `tools/gradle-workspace` runs repositories that do not need each other at the same time. `WORKSPACE_JOBS` sets how many;
+  `1` runs them one after another, as before.

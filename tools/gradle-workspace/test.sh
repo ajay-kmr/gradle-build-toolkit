@@ -16,6 +16,7 @@ CODE=0
 
 run() {
   : >"$CALLS"
+  : >"$CALLS.ended"
   CODE=0
   OUTPUT=$(cd "$WS" && "$TOOL" "$@" 2>&1) || CODE=$?
 }
@@ -37,6 +38,19 @@ ok() { [[ $CODE -eq 0 ]]; }
 fails_with() { [[ $CODE -ne 0 && "$OUTPUT" == *"$1"* ]]; }
 prints() { [[ $CODE -eq 0 && "$OUTPUT" == *"$1"* ]]; }
 calls_are() { [[ "$(sed -E "s/^([^ ]+ [^ ]+).*/\1/; s/^scripts .*/scripts/" "$CALLS" | paste -sd,)" == "$1" ]]; }
+shows_row() { grep -qE -- "$1" <<<"$OUTPUT"; }
+lacks() { ! grep -qF -- "$1" "$CALLS"; }
+gone() { [[ -n "$1" ]] && ! kill -0 "$1" 2>/dev/null; }
+# Pairs of names: the first ended before the second did
+ended_before() {
+  local first second
+  while [[ $# -gt 0 ]]; do
+    first=$(grep -nx -- "$1" "$CALLS.ended" | head -1 | cut -d: -f1)
+    second=$(grep -nx -- "$2" "$CALLS.ended" | head -1 | cut -d: -f1)
+    [[ -n "$first" && -n "$second" && $first -lt $second ]] || return 1
+    shift 2
+  done
+}
 called() { grep -qF -- "$1" "$CALLS"; }
 
 wrapper() {
@@ -46,9 +60,29 @@ wrapper() {
 #!/usr/bin/env bash
 name=$(basename "$PWD")
 echo "$name $*" >>"$CALLS"
+# Runs for as long as another one that is to run at the same time has not started: at most 10 seconds
+if [[ " ${MEET:-} " == *" $name "* ]]; then
+  for other in $MEET; do
+    for _ in {1..100}; do grep -q "^$other " "$CALLS" && break; sleep 0.1; done
+    grep -q "^$other " "$CALLS" || exit 1
+  done
+fi
+if [[ "$name" == "${HANG_IN:-}" ]]; then
+  echo $$ >"$CALLS.pid"
+  sleep 60
+fi
+[[ "$name" != "${SLOW_IN:-}" ]] || sleep 1
+echo "$name" >>"$CALLS.ended"
 [[ "$name" != "${FAIL_IN:-}" ]]
 GRADLEW
   chmod +x "$1/gradlew"
+}
+
+# $1: repository, then the repositories it uses
+uses() {
+  local name=$1
+  shift
+  printf "implementation 'org.acme.tools:%s'\n" "$@" >"$WS/$name/build.gradle"
 }
 
 workspace_conf() { printf '%s\n' "$@" >"$WS/workspace.conf"; }
@@ -57,6 +91,7 @@ mkdir -p "$(dirname "$TOOL")" "$WS/scripts"
 cp "$SOURCE" "$TOOL"
 wrapper "$TOOLKIT"
 for name in bom core app checks; do wrapper "$WS/$name"; done
+uses app core
 mkdir "$WS/docs"
 printf '#!/usr/bin/env bash\necho "scripts $WORKSPACE_REPOSITORY" >>"$CALLS"\n' >"$WS/scripts/checks.sh"
 chmod +x "$WS/scripts/checks.sh"
@@ -73,6 +108,61 @@ check "scripts are given the local repository" called "scripts $WS/.repository"
 FAIL_IN=core run build
 check "build stops at the first failure" fails_with "core: './gradlew build publish' failed"
 check "nothing runs after the failure" calls_are "toolkit build,bom build,core build"
+
+mkdir -p "$WS/core/build/test-results/test" "$WS/core/build/test-results/fastTest"
+echo '<testsuite name="a" tests="3" skipped="1" failures="0" errors="0">' |
+  tee "$WS/core/build/test-results/test/TEST-a.xml" >"$WS/core/build/test-results/fastTest/TEST-a.xml"
+run test
+check "tests are counted once" shows_row "core +test +3 +2 +0 +1 "
+
+WORKSPACE_JOBS=1 run build
+check "one after another" calls_are "toolkit build,bom build,core build,app build,scripts,checks test"
+check "one after another without shares of the test JVMs" lacks "testMaxParallelForks"
+WORKSPACE_JOBS=0 run build
+check "WORKSPACE_JOBS must be a number" fails_with "WORKSPACE_JOBS must be"
+
+# Two libraries that do not need each other, and one that needs core only through one of them
+cp "$WS/repositories.conf" "$WORK/repositories.conf"
+for name in left right top; do wrapper "$WS/$name"; done
+uses left core
+uses right core
+uses top left
+uses app top right
+printf '%s\n' 'bom bom' 'core library' 'left library' 'right library' 'top library' 'app service' 'checks checks' >"$WS/repositories.conf"
+export WORKSPACE_JOBS=2
+MEET="left right" run build
+check "independent repositories run at the same time" ok
+check "the others wait for what they need" ended_before core left core right left top top app right app app checks
+check "the table has every step" prints "TOTAL (8 steps)"
+check "repositories at the same time share the test JVMs" called "left build publish -PtestMaxParallelForks="
+check "a repository that runs alone has all test JVMs" lacks "app build publish -PtestMaxParallelForks="
+WORKSPACE_ONLY="core top" SLOW_IN=core run build
+check "a need through a repository that is not selected counts" ended_before core top
+WORKSPACE_TEST_FORKS=3 run test
+check "WORKSPACE_TEST_FORKS wins over the share" lacks "-PtestMaxParallelForks=1"
+MEET="left right" FAIL_IN=left SLOW_IN=right run build
+check "a failure at the same time fails the build" fails_with "failed: left. Stopping."
+check "what runs is finished after a failure" grep -qx right "$CALLS.ended"
+check "nothing starts after a failure" lacks "app build"
+check "the output of the failure is shown" fails_with "left: './gradlew build publish' failed"
+MEET="bom core left right top app checks" WORKSPACE_JOBS=7 run clean
+check "clean needs no order" ok
+
+# Interrupted: what was started is ended too
+: >"$CALLS"
+rm -f "$WORK/calls.pid"
+(cd "$WS" && HANG_IN=left exec "$TOOL" build) >"$WORK/interrupted" 2>&1 &
+script=$!
+for _ in {1..100}; do [[ -s "$CALLS.pid" ]] && break; sleep 0.1; done
+kill -TERM "$script"
+CODE=0
+wait "$script" || CODE=$?
+OUTPUT=$(cat "$WORK/interrupted")
+check "an interrupted build fails" fails_with "Interrupted"
+check "an interrupted build leaves nothing running" gone "$(cat "$CALLS.pid")"
+unset WORKSPACE_JOBS
+uses app core
+mv "$WORK/repositories.conf" "$WS/repositories.conf"
 
 run run
 check "run uses RUN_TASK" called "app quarkusDev"

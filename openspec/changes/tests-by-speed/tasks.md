@@ -7,4 +7,4 @@
 
 ## 2. Verification
 
-- [ ] 2.1 Verify the tests of both service conventions and `openspec validate --all --strict`
+- [x] 2.1 Verify the tests of both service conventions and `openspec validate --all --strict`

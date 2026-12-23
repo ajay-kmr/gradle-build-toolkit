@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds, tests and runs the Gradle repositories of a workspace in dependency order, and runs a Git command in all of them.
+# Builds, tests and runs the Gradle repositories of a workspace in dependency order, those that do not need each other at
+# the same time, and runs a Git command in all of them.
 # The Gradle Build Toolkit comes first: every repository takes its plugins from the workspace's local repository.
 # What belongs to a project is in its workspace.conf and repositories.conf: see README.md.
 set -euo pipefail
@@ -74,7 +75,7 @@ LOCAL_REPOSITORY="${ROOT:+$ROOT/}$LOCAL_REPOSITORY_NAME"
 
 # The settings a user can keep for every run (see 'config set'), in a file next to workspace.conf that Git should
 # ignore, so that each checkout has its own. Each is also an environment variable, and the environment wins over the file.
-SETTINGS=(WORKSPACE_TOOLKIT_DIR WORKSPACE_ONLY WORKSPACE_GIT_URL WORKSPACE_TEST_FORKS JAVA_HOME)
+SETTINGS=(WORKSPACE_TOOLKIT_DIR WORKSPACE_ONLY WORKSPACE_GIT_URL WORKSPACE_JOBS WORKSPACE_TEST_FORKS JAVA_HOME)
 USER_CONFIG="${CONFIG_DIR:+$CONFIG_DIR/}workspace.local.conf"
 
 known_setting() {
@@ -111,6 +112,17 @@ GRADLE_ARGS=()
 NAMES=()
 TYPES=()
 
+# Repositories that run at the same time. JOBS: how many. DEPENDENCIES: for each repository the numbers of those that
+# it needs, directly or not, as " 0 3 ". PLAN: the numbers of the repositories of one run_steps.
+JOBS=1
+DEPENDENCIES=()
+PLAN=()
+JOB_DIR=""
+declare -A JOB_PIDS=()
+# Only in a job: the file for its table rows, and its share of the test JVMs (empty: as many as Gradle would use)
+JOB_ROWS=""
+JOB_FORKS=""
+
 # One row per step that ran, for the summary table printed at the end.
 SUMMARY=1
 STEP_LABEL=""
@@ -131,6 +143,14 @@ ROW_CHECKSTYLE=()
 ROW_PMD=()
 ROW_SPOTBUGS=()
 ROW_COVERAGE=()
+
+# Half the processors, but at most one repository for each 6 GB of memory: each has a Gradle daemon and test JVMs.
+default_jobs() {
+  local jobs=$(($(nproc) / 2)) memory
+  memory=$(awk '/^MemTotal:/ { print int($2 / 1048576 / 6) }' /proc/meminfo 2>/dev/null) || memory=""
+  [[ -z "$memory" || $memory -ge $jobs ]] || jobs=$memory
+  echo $((jobs > 0 ? jobs : 1))
+}
 
 usage() {
   cat <<USAGE
@@ -177,10 +197,18 @@ Settings (${SETTINGS[*]}), each an environment variable for one run, or kept wit
   WORKSPACE_TOOLKIT_DIR  The Gradle Build Toolkit, for a project's own script that looks for this one. This script uses
                          the toolkit it is in: $TOOLKIT_DIR
   WORKSPACE_GIT_URL      Where 'git clone' finds the repositories, without the name: git@github.com:<owner>
+  WORKSPACE_JOBS         How many repositories run at the same time, where none needs the other. 1: one after another.
+                         Without it: half the processors, but at most one for each 6 GB of memory, here $(default_jobs).
   WORKSPACE_TEST_FORKS   How many JVMs run the tests of a repository at the same time (passes
                          -PtestMaxParallelForks=<number> to Gradle). Without it: half the processors, here $(($(nproc) / 2 > 0 ? $(nproc) / 2 : 1)) of $(nproc).
+                         Repositories that run at the same time share that number, at least 1 each.
                          Each JVM may take the heap in testHeap of gradle.properties.
   JAVA_HOME              The JDK that runs Gradle
+
+Repositories run at the same time if none needs the other: see WORKSPACE_JOBS. A repository needs those listed before it
+that its Gradle files name. A 'script' waits for all Gradle repositories before it, and 'checks' for everything before
+it. The output of each is shown when it ends. After a failure nothing new starts, and what is running is finished.
+'git' and 'exec' go through the repositories one after another.
 
 The toolkit comes first in every command. 'build' builds it with its tests and publishes it, unless WORKSPACE_ONLY is
 set. 'test', 'test-all', 'check' and 'run', and 'build' with WORKSPACE_ONLY, publish it again without its tests.
@@ -202,6 +230,7 @@ Examples:
   WORKSPACE_ONLY="my-library" $COMMAND_NAME test
   $COMMAND_NAME run --args='--server.port=9090'
   $COMMAND_NAME config set WORKSPACE_TOOLKIT_DIR /path/to/gradle-build-toolkit
+  WORKSPACE_JOBS=1 $COMMAND_NAME build
   WORKSPACE_TEST_FORKS=4 $COMMAND_NAME test
   $COMMAND_NAME config set WORKSPACE_TEST_FORKS 4
   $COMMAND_NAME git clone git@github.com:<owner>
@@ -232,6 +261,19 @@ step_begin() {
 # $1: repository, $2: OK or FAILED, $3 $4 $5: tests run, failed and skipped ('-' when the step runs no tests), $6: note,
 # $7: what quality_counts printed, for a step that runs the static analysis
 step_end() {
+  local seconds=$((SECONDS - STEP_BEGAN))
+  if [[ -n "$JOB_ROWS" ]]; then
+    # in a job, which cannot change the table of the script: collect_jobs reads these nine lines
+    printf '%s\n' "$STEP_LABEL" "$seconds" "$1" "$2" "$3" "$4" "$5" "${6:-}" "${7:-}" >>"$JOB_ROWS"
+  else
+    add_row "$STEP_LABEL" "$seconds" "$@"
+  fi
+}
+
+# $1: step, $2: seconds, then the arguments of step_end
+add_row() {
+  local step=$1 seconds=$2
+  shift 2
   local checkstyle="" pmd="" spotbugs="" coverage=""
   [[ -z "${7:-}" ]] || read -r checkstyle pmd spotbugs coverage <<<"$7"
   ROW_CHECKSTYLE+=("$checkstyle")
@@ -241,13 +283,13 @@ step_end() {
   local tests=$3 failed=$4 skipped=$5 passed=-
   [[ "$tests" == - ]] || passed=$((tests - failed - skipped))
   ROW_NAME+=("$1")
-  ROW_STEP+=("$STEP_LABEL")
+  ROW_STEP+=("$step")
   ROW_STATUS+=("$2")
   ROW_TESTS+=("$tests")
   ROW_PASSED+=("$passed")
   ROW_FAILED+=("$failed")
   ROW_SKIPPED+=("$skipped")
-  ROW_SECONDS+=($((SECONDS - STEP_BEGAN)))
+  ROW_SECONDS+=("$seconds")
   ROW_NOTE+=("${6:-}")
 }
 
@@ -257,7 +299,9 @@ junit_counts() {
   local results="$1/build/test-results" newer=()
   [[ -d "$results" ]] || { echo "0 0 0 0"; return; }
   [[ "${2:-}" == fresh ]] && newer=(-newer "$STEP_MARKER")
-  find "$results" -name 'TEST-*.xml' "${newer[@]}" -exec cat {} + | junit_sum
+  # not those of the tasks for tests of one speed: 'test' runs the same tests
+  find "$results" \( -name fastTest -o -name mediumTest -o -name slowTest -o -name verySlowTest \) -prune -o \
+    -name 'TEST-*.xml' "${newer[@]}" -exec cat {} + | junit_sum
 }
 
 # The same for the toolkit, which has one build directory per module.
@@ -387,7 +431,9 @@ quality_summary() {
 # Runs when the script ends, also after a failure: the table of all steps and the overall status.
 summary() {
   local code=$?
+  stop_jobs
   rm -f "$STEP_MARKER" "$STEP_LOG"
+  [[ -z "$JOB_DIR" ]] || rm -rf "${JOB_DIR:?}"
   [[ $SUMMARY -eq 1 && ${#ROW_NAME[@]} -gt 0 ]] || return 0
   local i tests=0 passed=0 failed=0 skipped=0 seconds=0 failed_steps=0 red="" green="" plain="" colour status
   if [[ -t 1 ]]; then
@@ -424,9 +470,13 @@ summary() {
   # shellcheck disable=SC2059
   printf "$format" "TOTAL (${#ROW_NAME[@]} steps)" "" "$tests" "$passed" "$failed" "$skipped" "$(duration "$seconds")" "$status"
   echo "$line"
+  # TOTAL adds up the steps, some of which ran at the same time
+  [[ $JOBS -eq 1 ]] || echo "Elapsed time: $(duration "$SECONDS"), with up to $JOBS repositories at the same time"
   quality_summary
   echo "Overall status: $status"
-  if [[ $code -ne 0 ]]; then
+  if [[ $code -eq 130 ]]; then
+    echo "Interrupted: the steps that were running are not in the table."
+  elif [[ $code -ne 0 ]]; then
     echo "Stopped at the first failure: the steps after it were not run."
   fi
   return 0
@@ -442,6 +492,142 @@ load_repositories() {
     TYPES+=("$type")
   done <"$CONF"
   [[ ${#NAMES[@]} -gt 0 ]] || fail "$CONF lists no repository"
+}
+
+# Fills DEPENDENCIES. Only a repository listed before another can be needed by it, so there are no cycles. A name anywhere
+# in the Gradle files counts, also in a comment: at worst a repository waits when it need not.
+load_dependencies() {
+  local i j needed text
+  for i in "${!NAMES[@]}"; do
+    needed=" "
+    text=$(find "$ROOT/${NAMES[$i]}" -maxdepth 2 \( -name '*.gradle' -o -name '*.gradle.kts' -o -name '*.toml' \) \
+      -type f -exec cat {} + 2>/dev/null) || true
+    for ((j = 0; j < i; j++)); do
+      [[ ${TYPES[$j]} != other ]] || continue
+      case ${TYPES[$i]} in
+        checks) ;;
+        script) [[ ${TYPES[$j]} != script && ${TYPES[$j]} != checks ]] || continue ;;
+        *) [[ ${TYPES[$j]} == bom || "$text" == *"${NAMES[$j]}"* ]] || continue ;;
+      esac
+      needed+="$j ${DEPENDENCIES[$j]# }"
+    done
+    DEPENDENCIES+=("$needed")
+  done
+}
+
+# Whether repository number $1 needs number $2.
+needs() {
+  [[ "${DEPENDENCIES[$1]}" == *" $2 "* ]]
+}
+
+# Runs '$1 <number> <further arguments>' for each repository in PLAN, up to JOBS at the same time.
+# $2: 'ordered' if a repository has to wait for those it needs, else 'unordered'
+run_steps() {
+  local step=$1 order=$2 i
+  shift 2
+  if [[ $JOBS -eq 1 || ${#PLAN[@]} -le 1 ]]; then
+    for i in "${PLAN[@]}"; do
+      "$step" "$i" "$@"
+    done
+    return
+  fi
+  local waiting=("${PLAN[@]}") rest failures=()
+  # the repositories that wait or run
+  local -A unfinished=()
+  for i in "${PLAN[@]}"; do unfinished[$i]=1; done
+  [[ -n "$JOB_DIR" ]] || JOB_DIR=$(mktemp -d)
+  trap 'exit 130' INT TERM
+  while true; do
+    rest=()
+    for i in "${waiting[@]}"; do
+      if [[ ${#failures[@]} -eq 0 && ${#JOB_PIDS[@]} -lt $JOBS ]] && ready "$i"; then
+        start_job "$i" "$@"
+      else
+        rest+=("$i")
+      fi
+    done
+    waiting=("${rest[@]}")
+    [[ ${#JOB_PIDS[@]} -gt 0 ]] || break
+    wait -n || true
+    collect_jobs
+  done
+  trap - INT TERM
+  [[ ${#failures[@]} -eq 0 ]] || fail "failed: ${failures[*]}. Stopping."
+}
+
+# The next functions use the variables of run_steps.
+
+# Whether everything that repository number $1 needs is finished.
+ready() {
+  local i
+  [[ $order == ordered ]] || return 0
+  for i in "${!unfinished[@]}"; do
+    ! needs "$1" "$i" || return 1
+  done
+}
+
+# Whether no other repository can run at the same time as number $1: all that are left need it.
+alone() {
+  local i
+  [[ $order == ordered ]] || return 1
+  for i in "${!unfinished[@]}"; do
+    [[ $i == "$1" ]] || needs "$i" "$1" || return 1
+  done
+}
+
+# Starts the step for repository number $1 in the background. Its output goes to a file.
+start_job() {
+  local i=$1 forks=""
+  shift
+  if ! alone "$i"; then
+    forks=$(($(nproc) / 2 / JOBS))
+    [[ $forks -gt 0 ]] || forks=1
+  fi
+  echo "==> ${NAMES[$i]}: started, output in $JOB_DIR/$i.log until it ends"
+  # a process group of its own, so that stop_jobs reaches everything the job started
+  set -m
+  (
+    set +m
+    trap - INT TERM
+    trap 'code=$?; rm -f "$STEP_MARKER" "$STEP_LOG"; echo "$code" >"$JOB_DIR/$i.ending"; mv "$JOB_DIR/$i.ending" "$JOB_DIR/$i.code"' EXIT
+    STEP_MARKER="" STEP_LOG="" JOB_ROWS="$JOB_DIR/$i.rows" JOB_FORKS=$forks
+    "$step" "$i" "$@"
+  ) </dev/null >"$JOB_DIR/$i.log" 2>&1 &
+  JOB_PIDS[$i]=$!
+  set +m
+}
+
+# Shows the output of each job that has ended, and adds its rows to the table.
+collect_jobs() {
+  local i code row
+  for i in "${!JOB_PIDS[@]}"; do
+    if [[ ! -f "$JOB_DIR/$i.code" ]] && kill -0 "${JOB_PIDS[$i]}" 2>/dev/null; then
+      continue
+    fi
+    # without the file the job was killed
+    code=$(cat "$JOB_DIR/$i.code" 2>/dev/null) || code=1
+    unset "JOB_PIDS[$i]" "unfinished[$i]"
+    cat "$JOB_DIR/$i.log"
+    if [[ -f "$JOB_DIR/$i.rows" ]]; then
+      mapfile -t row <"$JOB_DIR/$i.rows"
+      add_row "${row[@]}"
+    fi
+    [[ $code -eq 0 ]] || failures+=("${NAMES[$i]}")
+    # a later run_steps uses the same names
+    rm -f "${JOB_DIR:?}/${i:?}.code" "${JOB_DIR:?}/${i:?}.rows" "${JOB_DIR:?}/${i:?}.log"
+  done
+}
+
+# Ends the jobs that still run, when the script is interrupted.
+stop_jobs() {
+  local pid
+  for pid in "${JOB_PIDS[@]}"; do
+    kill -TERM -- "-$pid" 2>/dev/null || true
+  done
+  for pid in "${JOB_PIDS[@]}"; do
+    wait "$pid" 2>/dev/null || true
+  done
+  JOB_PIDS=()
 }
 
 selected() {
@@ -474,8 +660,15 @@ gradle() {
   local runs_tests=0 runs_quality=0 quality="" reports tests failed skipped fresh note=""
   [[ " $* " =~ \ (build|test|check)\  ]] && runs_tests=1
   [[ " $* " =~ \ (build|check)\  ]] && runs_quality=1
+  # This repository's share of the test JVMs, unless the user or the repository sets a number. First, so that a
+  # -PtestMaxParallelForks among the arguments wins.
+  local forks=()
+  if [[ $runs_tests -eq 1 && -n "$JOB_FORKS" && -z "${WORKSPACE_TEST_FORKS:-}" ]] &&
+    ! grep -qs '^testMaxParallelForks' "$ROOT/$name/gradle.properties"; then
+    forks=("-PtestMaxParallelForks=$JOB_FORKS")
+  fi
   step_begin
-  if (cd "$ROOT/$name" && ./gradlew "$@" "${GRADLE_ARGS[@]}"); then
+  if (cd "$ROOT/$name" && ./gradlew "$@" "${forks[@]}" "${GRADLE_ARGS[@]}"); then
     if [[ $runs_tests -eq 1 ]]; then
       read -r reports tests failed skipped < <(junit_counts "$ROOT/$name")
       read -r fresh _ < <(junit_counts "$ROOT/$name" fresh)
@@ -555,64 +748,84 @@ published() {
   compgen -G "$LOCAL_REPOSITORY/$GROUP_PATH/$1/*/$1-*.$extension" >/dev/null
 }
 
-# Runs Gradle tasks in each repository, in dependency order.
+# Runs Gradle tasks in each repository, each after those it needs.
 # $1: tasks for a library, $2: tasks for the service, $3: label, $4: tasks for a checks repository (none: it is left out)
-# A checks repository is told where the workspace is; it does not look for it.
 each_repository() {
-  local library_tasks=$1 service_tasks=$2 label=$3 checks_tasks=${4:-} i name tasks
+  local library_tasks=$1 service_tasks=$2 label=$3 checks_tasks=${4:-} i order=ordered
+  # cleaning one repository does not touch another
+  [[ $label != clean ]] || order=unordered
+  PLAN=()
   for i in "${!NAMES[@]}"; do
-    name=${NAMES[$i]}
-    selected "$name" || continue
-    # nothing to build or check: it is listed for the Git commands only
-    [[ ${TYPES[$i]} != other ]] || continue
-    tasks=$library_tasks
-    [[ ${TYPES[$i]} == service ]] && tasks=$service_tasks
-    # a BOM has no tests: its check task verifies its constraints
-    [[ ${TYPES[$i]} == bom ]] && tasks=${library_tasks/#test/check}
-    if [[ ${TYPES[$i]} == script ]]; then
-      # not a Gradle build: its own checks.sh, told where the libraries and contracts are published
-      [[ -n "$checks_tasks" && "$checks_tasks" != clean ]] || continue
-      banner "$label" "$name"
-      [[ -x "$ROOT/$name/checks.sh" ]] || fail "$name: checks.sh is missing or not executable in $ROOT/$name"
-      [[ $VERBOSE -eq 1 ]] && echo "+ WORKSPACE_REPOSITORY=$LOCAL_REPOSITORY $ROOT/$name/checks.sh"
-      local tests failed skipped
-      step_begin
-      # the output goes to the terminal and to a file, where the test counts are read from
-      if WORKSPACE_REPOSITORY="$LOCAL_REPOSITORY" "$ROOT/$name/checks.sh" 2>&1 | tee "$STEP_LOG"; then
-        read -r tests failed skipped < <(unittest_counts)
-        step_end "$name" OK "$tests" "$failed" "$skipped"
-      else
-        read -r tests failed skipped < <(unittest_counts)
-        step_end "$name" FAILED "$tests" "$failed" "$skipped"
-        fail "$name: checks.sh failed. Stopping."
-      fi
-      continue
-    fi
-    if [[ ${TYPES[$i]} == checks ]]; then
-      [[ -n "$checks_tasks" ]] || continue
-      banner "$label" "$name"
+    selected "${NAMES[$i]}" || continue
+    case ${TYPES[$i]} in
+      # nothing to build or check: it is listed for the Git commands only
+      other) continue ;;
+      script) [[ -n "$checks_tasks" && "$checks_tasks" != clean ]] || continue ;;
+      checks) [[ -n "$checks_tasks" ]] || continue ;;
+      service) [[ -n "$service_tasks" ]] || continue ;;
+      *) [[ -n "$library_tasks" ]] || continue ;;
+    esac
+    PLAN+=("$i")
+  done
+  run_steps repository_step "$order" "$library_tasks" "$service_tasks" "$label" "$checks_tasks"
+}
+
+# The step of each_repository for one repository. $1: its number, then the arguments of each_repository
+# A checks repository is told where the workspace is; it does not look for it.
+repository_step() {
+  local name=${NAMES[$1]} type=${TYPES[$1]} library_tasks=$2 service_tasks=$3 label=$4 checks_tasks=$5 tasks
+  banner "$label" "$name"
+  case $type in
+    script)
+      script_step "$name"
+      return
+      ;;
+    checks)
       # shellcheck disable=SC2086
       gradle "$name" $checks_tasks "-PworkspaceDir=$ROOT"
-      continue
-    fi
-    [[ -n "$tasks" ]] || continue
-    banner "$label" "$name"
-    # shellcheck disable=SC2086
-    gradle "$name" $tasks
-  done
+      return
+      ;;
+    service) tasks=$service_tasks ;;
+    # a BOM has no tests: its check task verifies its constraints
+    bom) tasks=${library_tasks/#test/check} ;;
+    *) tasks=$library_tasks ;;
+  esac
+  # shellcheck disable=SC2086
+  gradle "$name" $tasks
+}
+
+# Not a Gradle build: runs the checks.sh of repository $1, told where the libraries and contracts are published.
+script_step() {
+  local name=$1 tests failed skipped
+  [[ -x "$ROOT/$name/checks.sh" ]] || fail "$name: checks.sh is missing or not executable in $ROOT/$name"
+  [[ $VERBOSE -eq 1 ]] && echo "+ WORKSPACE_REPOSITORY=$LOCAL_REPOSITORY $ROOT/$name/checks.sh"
+  step_begin
+  # the output goes to the terminal and to a file, where the test counts are read from
+  if WORKSPACE_REPOSITORY="$LOCAL_REPOSITORY" "$ROOT/$name/checks.sh" 2>&1 | tee "$STEP_LOG"; then
+    read -r tests failed skipped < <(unittest_counts)
+    step_end "$name" OK "$tests" "$failed" "$skipped"
+  else
+    read -r tests failed skipped < <(unittest_counts)
+    step_end "$name" FAILED "$tests" "$failed" "$skipped"
+    fail "$name: checks.sh failed. Stopping."
+  fi
 }
 
 # Publishes the BOM and the libraries that are not in the local repository, without running their tests.
 ensure_libraries() {
-  local i name
+  local i
+  PLAN=()
   for i in "${!NAMES[@]}"; do
-    name=${NAMES[$i]}
     [[ ${TYPES[$i]} == library || ${TYPES[$i]} == bom ]] || continue
-    if ! published "$name" "${TYPES[$i]}"; then
-      banner "publish (not in the local repository yet)" "$name"
-      gradle "$name" assemble publish
-    fi
+    published "${NAMES[$i]}" "${TYPES[$i]}" || PLAN+=("$i")
   done
+  run_steps publish_step ordered
+}
+
+# $1: the number of a repository
+publish_step() {
+  banner "publish (not in the local repository yet)" "${NAMES[$1]}"
+  gradle "${NAMES[$1]}" assemble publish
 }
 
 # The names of the services, one on each line.
@@ -850,6 +1063,7 @@ config() {
   echo "This run"
   printf '  %-24s %s\n' "Java that runs Gradle" "$java"
   printf '  %-24s %s\n' "Gradle arguments" "$(value "${GRADLE_ARGS[*]:-}")"
+  printf '  %-24s %s\n' "Repositories at once" "$JOBS"
   printf '  %-24s %s\n' "Verbose" "$([[ $VERBOSE -eq 1 ]] && echo yes || echo no)"
 }
 
@@ -910,6 +1124,8 @@ main() {
     [[ "$WORKSPACE_TEST_FORKS" =~ ^[1-9][0-9]*$ ]] || fail "WORKSPACE_TEST_FORKS must be a number from 1, not '$WORKSPACE_TEST_FORKS'."
     GRADLE_ARGS+=("-PtestMaxParallelForks=$WORKSPACE_TEST_FORKS")
   fi
+  JOBS=${WORKSPACE_JOBS:-$(default_jobs)}
+  [[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || fail "WORKSPACE_JOBS must be a number from 1, not '$JOBS'."
   local arg
   for arg in "$@"; do
     case $arg in
@@ -921,6 +1137,7 @@ main() {
   done
 
   load_repositories
+  load_dependencies
   trap summary EXIT
   case $command in
     build | build-all)

@@ -59,9 +59,27 @@ One line for each repository, `<directory> <type>`, each after everything it dep
 `build`, `test`, `check`, `run`, `clean`, `clean-all`, `status`, `config`, `git` and `exec`. Run the script without
 arguments for what each does, its options and examples.
 
+## Repositories at the same time
+
+`build`, `test`, `check` and `clean` run Gradle in several repositories at the same time, one Gradle for each.
+
+- A repository waits for those listed before it that its Gradle files (`*.gradle`, `*.gradle.kts`, `*.toml`) name, and
+  for what those need. A name in a comment counts too: at worst a repository waits when it need not.
+- Every repository waits for a `bom` listed before it. A `script` waits for all Gradle repositories before it, and
+  `checks` for everything before it. `clean` needs no order.
+- `WORKSPACE_JOBS` sets how many run at once. The default is half the processors, but at most one for each 6 GB of
+  memory. `WORKSPACE_JOBS=1` runs them one after another and shows the output as it comes.
+- Repositories that run at the same time share the test JVMs of one: half the processors divided by `WORKSPACE_JOBS`,
+  at least 1 each. One that runs alone gets all. `WORKSPACE_TEST_FORKS` or `testMaxParallelForks` in the repository's
+  `gradle.properties` wins.
+- The output of a repository is shown when it ends. Until then it is in the file named when it starts.
+- After a failure nothing new starts, and what is running is finished. Ctrl+C ends everything that runs.
+
+`git` and `exec` go through the repositories one after another.
+
 ## Settings
 
-`WORKSPACE_ONLY`, `WORKSPACE_GIT_URL`, `WORKSPACE_TEST_FORKS`, `WORKSPACE_TOOLKIT_DIR` and `JAVA_HOME` are environment
+`WORKSPACE_ONLY`, `WORKSPACE_GIT_URL`, `WORKSPACE_JOBS`, `WORKSPACE_TEST_FORKS`, `WORKSPACE_TOOLKIT_DIR` and `JAVA_HOME` are environment
 variables. `config set <NAME> <value>` keeps one for every run, in `workspace.local.conf` next to `workspace.conf`. Add
 that file to `.gitignore`. The environment wins over the file.
 
