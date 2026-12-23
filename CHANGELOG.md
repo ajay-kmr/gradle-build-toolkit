@@ -56,3 +56,6 @@
   archives or container images. The Java and Spring Boot conventions, `maven-publishing`, `docker-conventions` and
   `container-publishing` leave them out. An executable JAR started with the profile `local` needs the file from outside, or a build
   with `-PincludeLocalConfiguration=true`.
+- `spring-boot-service-library` and `spring-boot-service-application` have the tasks `fastTest`, `mediumTest`, `slowTest`
+  and `verySlowTest`. They run the test classes by the JUnit tags `medium`, `slow` and `very-slow`. `test` still runs
+  all tests.

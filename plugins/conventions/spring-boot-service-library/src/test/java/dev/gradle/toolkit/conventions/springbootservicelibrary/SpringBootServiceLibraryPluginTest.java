@@ -8,7 +8,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Set;
 import java.util.jar.JarFile;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -114,5 +117,54 @@ class SpringBootServiceLibraryPluginTest {
         assertTrue(build.fail("pmdMain").getOutput().contains("own pmd rule"));
         build.runReusingCache("spotbugsMain");
         assertTrue(build.read("build/spring-boot-service/spotbugs-exclude.xml").contains("own filter"));
+    }
+
+    @Test
+    void runsEachTestClassInTheTaskOfItsSpeed() {
+        TestBuild build = TestBuild.in(dir).apply("spring-boot-service-library", "")
+                .file("src/test/java/demo/QuickTest.java", taggedTest("QuickTest", ""))
+                .file("src/test/java/demo/MediumTest.java", taggedTest("MediumTest", "@Tag(\"medium\")"))
+                .file("src/test/java/demo/SlowTest.java", taggedTest("SlowTest", "@Tag(\"slow\")"))
+                // Inherits the tag medium as well
+                .file("src/test/java/demo/SlowerTest.java", """
+                        package demo;
+                        @org.junit.jupiter.api.Tag("very-slow")
+                        class SlowerTest extends MediumTest { }
+                        """);
+        build.run("fastTest", "mediumTest", "slowTest", "verySlowTest", "test");
+        assertEquals(Set.of("QuickTest"), ran(build, "fastTest"));
+        assertEquals(Set.of("MediumTest"), ran(build, "mediumTest"));
+        assertEquals(Set.of("SlowTest"), ran(build, "slowTest"));
+        assertEquals(Set.of("SlowerTest"), ran(build, "verySlowTest"));
+        assertEquals(Set.of("QuickTest", "MediumTest", "SlowTest", "SlowerTest"), ran(build, "test"));
+    }
+
+    @Test
+    void passesWithoutTestsOfASpeed() {
+        TestBuild build = TestBuild.in(dir).apply("spring-boot-service-library", "")
+                .file("src/test/java/demo/QuickTest.java", taggedTest("QuickTest", ""));
+        build.run("verySlowTest");
+        assertEquals(Set.of(), ran(build, "verySlowTest"));
+    }
+
+    private static String taggedTest(String name, String tag) {
+        return """
+                package demo;
+                import org.junit.jupiter.api.Tag;
+                import org.junit.jupiter.api.Test;
+                %s
+                class %s {
+                    @Test void passes() { }
+                }
+                """.formatted(tag, name);
+    }
+
+    /** The test classes that a task has a report of. */
+    private static Set<String> ran(TestBuild build, String task) {
+        String[] reports = build.path("build/test-results/" + task).toFile()
+                .list((directory, name) -> name.startsWith("TEST-demo."));
+        return reports == null ? Set.of() : Arrays.stream(reports)
+                .map(name -> name.substring("TEST-demo.".length(), name.length() - ".xml".length()))
+                .collect(Collectors.toSet());
     }
 }

@@ -31,6 +31,8 @@ dependencies {
   context cache, time zone UTC and UTF-8.
 - The `test` task runs the classes that Maven Surefire runs: `Test*`, `*Test`, `*Tests` and `*TestCase`.
 - Checkstyle, PMD and SpotBugs analyze the main source set only.
+- `fastTest`, `mediumTest`, `slowTest` and `verySlowTest` run the tests by their speed tag; see
+  [Tests by speed](../spring-boot-service-library/README.md#tests-by-speed).
 
 ## Configuration
 
