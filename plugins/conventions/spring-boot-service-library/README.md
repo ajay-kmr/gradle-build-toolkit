@@ -76,6 +76,29 @@ The bundled SpotBugs filter excludes `EI_EXPOSE_REP` and `EI_EXPOSE_REP2`.
 | Task                    | Purpose                                                                                      |
 |-------------------------|----------------------------------------------------------------------------------------------|
 | `spotbugsExcludeFilter` | Copies the SpotBugs filter in use to `build/spring-boot-service/spotbugs-exclude.xml`        |
+| `fastTest`              | Runs the test classes without a speed tag                                                    |
+| `mediumTest`            | Runs the test classes with `@Tag("medium")`                                                  |
+| `slowTest`              | Runs the test classes with `@Tag("slow")`                                                    |
+| `verySlowTest`          | Runs the test classes with `@Tag("very-slow")`                                               |
+
+### Tests by speed
+
+Tag a test class by the time it takes, setup included:
+
+| Time of the class  | Tag                 | Command                  |
+|--------------------|---------------------|--------------------------|
+| less than 1 second | none                | `./gradlew fastTest`     |
+| 1 to 5 seconds     | `@Tag("medium")`    | `./gradlew mediumTest`   |
+| 5 to 30 seconds    | `@Tag("slow")`      | `./gradlew slowTest`     |
+| 30 seconds or more | `@Tag("very-slow")` | `./gradlew verySlowTest` |
+
+```bash
+./gradlew fastTest mediumTest   # several speeds
+./gradlew test                  # all tests, whatever their tag
+```
+
+A class with several of these tags, for example an inherited one, runs in the task of the slowest. `check` and `build`
+run `test`, not these tasks. The coverage report covers `test` only.
 
 ## Limits and prerequisites
 

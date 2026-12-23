@@ -19,6 +19,7 @@ import org.gradle.api.tasks.bundling.Jar;
 import org.gradle.api.tasks.compile.JavaCompile;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.jvm.toolchain.JavaLanguageVersion;
+import org.gradle.language.base.plugins.LifecycleBasePlugin;
 
 import java.io.File;
 import java.util.Arrays;
@@ -36,6 +37,12 @@ public final class ServiceConventions {
     static final String RULES_DIRECTORY = "config/quality";
 
     private static final List<String> ANALYSIS_TOOLS = List.of("checkstyle", "pmd", "spotbugs");
+
+    /**
+     * The JUnit tags of the test classes that are not fast, from the least slow to the slowest. A class without one of
+     * them is fast.
+     */
+    private static final List<String> SPEED_TAGS = List.of("medium", "slow", "very-slow");
 
     private ServiceConventions() {
     }
@@ -99,6 +106,43 @@ public final class ServiceConventions {
         });
         project.getTasks().named("test", Test.class)
                 .configure(test -> test.include(extension.getTestIncludes().get()));
+
+        // The same tests by speed. `test` still runs all of them.
+        speedTests(project, extension, "fastTest", null,
+                "Runs the fast tests: the classes without the tag medium, slow or very-slow. Run: ./gradlew fastTest");
+        speedTests(project, extension, "mediumTest", "medium",
+                "Runs the test classes with @Tag(\"medium\"), 1 to 5 seconds each. Run: ./gradlew mediumTest");
+        speedTests(project, extension, "slowTest", "slow",
+                "Runs the test classes with @Tag(\"slow\"), 5 to 30 seconds each. Run: ./gradlew slowTest");
+        speedTests(project, extension, "verySlowTest", "very-slow",
+                "Runs the test classes with @Tag(\"very-slow\"), 30 seconds or more each. Run: ./gradlew verySlowTest");
+    }
+
+    /**
+     * Registers a task for the classes of the {@code test} task that have one speed tag, or none for {@code null}.
+     */
+    private static void speedTests(Project project, SpringBootServiceExtension extension, String name, String tag,
+            String description) {
+        // A subclass inherits the tags of its superclass. The slowest one counts, so that a class runs in one task only.
+        int firstSlower = tag == null ? 0 : SPEED_TAGS.indexOf(tag) + 1;
+        List<String> slower = SPEED_TAGS.subList(firstSlower, SPEED_TAGS.size());
+        SourceSet tests = project.getExtensions().getByType(SourceSetContainer.class)
+                .getByName(SourceSet.TEST_SOURCE_SET_NAME);
+        project.getTasks().register(name, Test.class, test -> {
+            test.setGroup(LifecycleBasePlugin.VERIFICATION_GROUP);
+            test.setDescription(description);
+            test.setTestClassesDirs(tests.getOutput().getClassesDirs());
+            test.setClasspath(tests.getRuntimeClasspath());
+            test.include(extension.getTestIncludes().get());
+            // A repository need not have tests of every speed
+            test.getFailOnNoDiscoveredTests().set(false);
+            test.useJUnitPlatform(junit -> {
+                if (tag != null) {
+                    junit.includeTags(tag);
+                }
+                junit.excludeTags(slower.toArray(String[]::new));
+            });
+        });
     }
 
     private static void analysis(Project project, SpringBootServiceExtension extension) {
