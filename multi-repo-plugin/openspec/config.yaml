@@ -1,0 +1,6 @@
+schema: spec-driven
+context: |
+  This repository contains a Groovy-based Gradle plugin for sequential multi-repository
+  execution. Public configuration uses Groovy DSL only. The plugin orchestrates external
+  Gradle Wrapper processes, shell commands, and native Git commands.
+  Consumer plugin ID: dev.gradle.toolkit.multi-repo.

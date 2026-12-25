@@ -1,0 +1,22 @@
+plugins {
+    id 'groovy'
+    id 'toolkit.plugin'
+}
+
+description = 'Run Gradle tasks, shell commands and Git operations across local repositories'
+
+gradlePlugin {
+    plugins {
+        multiRepo {
+            id = "${rootProject.group}.multi-repo"
+            implementationClass = 'dev.gradle.toolkit.multirepo.MultiRepoPlugin'
+            displayName = 'Multi-Repository Execution Plugin'
+            description = 'Run Gradle tasks, shell commands and Git operations across local repositories.'
+        }
+    }
+}
+
+dependencies {
+    implementation localGroovy()
+    testImplementation 'org.spockframework:spock-core:2.4-groovy-4.0'
+}
