@@ -52,12 +52,19 @@
 - The Spring Boot conventions use Spring Boot 4.2.1.
 - New tool `tools/gradle-workspace`: builds, tests and runs many Gradle repositories in dependency order, and runs a Git
   command in all of them. It comes from `medharyx-developer-toolkit` (then `medharyx-build-scripts`), commit `172969a`.
-- `application-local.yml`, `application-local.yaml` and `application-local.properties` no longer get into JARs, WARs, other
+- `application-local.yml`, `application-local.yaml` and `application-local.properties` no longer get into JARs, WARs,
+  other
   archives or container images. The Java and Spring Boot conventions, `maven-publishing`, `docker-conventions` and
-  `container-publishing` leave them out. An executable JAR started with the profile `local` needs the file from outside, or a build
+  `container-publishing` leave them out. An executable JAR started with the profile `local` needs the file from outside,
+  or a build
   with `-PincludeLocalConfiguration=true`.
-- `spring-boot-service-library` and `spring-boot-service-application` have the tasks `fastTest`, `mediumTest`, `slowTest`
+- `spring-boot-service-library` and `spring-boot-service-application` have the tasks `fastTest`, `mediumTest`,
+  `slowTest`
   and `verySlowTest`. They run the test classes by the JUnit tags `medium`, `slow` and `very-slow`. `test` still runs
   all tests.
-- `tools/gradle-workspace` runs repositories that do not need each other at the same time. `WORKSPACE_JOBS` sets how many;
+- `tools/gradle-workspace` runs repositories that do not need each other at the same time. `WORKSPACE_JOBS` sets how
+  many;
   `1` runs them one after another, as before.
+- New plugin `openapi-generation`: generates Spring Boot server interfaces and HTTP clients from OpenAPI documents. The
+  quality and coverage plugins leave the generated code out.
+- `license-header` leaves out sources in `build/generated`.

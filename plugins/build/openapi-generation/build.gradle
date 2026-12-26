@@ -1,0 +1,34 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Generate Spring Boot server interfaces and HTTP clients from OpenAPI documents'
+
+gradlePlugin {
+    plugins {
+        openapigeneration {
+            id = "${rootProject.group}.openapi-generation"
+            implementationClass = 'dev.gradle.toolkit.build.openapigeneration.OpenapiGenerationPlugin'
+            displayName = 'openapi-generation'
+            description = 'Generate Spring Boot server interfaces and HTTP clients from OpenAPI documents'
+        }
+    }
+}
+
+// Toolkit plugins that the tests apply next to this one
+configurations {
+    companionPlugins
+}
+
+dependencies {
+    implementation project(':libraries:plugin-support')
+    implementation libs.openapi.generator.plugin
+
+    companionPlugins project(':plugins:conventions:spring-boot-service-application')
+    companionPlugins project(':plugins:conventions:spring-boot-service-library')
+    companionPlugins project(':plugins:quality:license-header')
+}
+
+tasks.named('pluginUnderTestMetadata') {
+    pluginClasspath.from(configurations.companionPlugins)
+}

@@ -40,4 +40,5 @@ In the `licenseHeader` block:
 
 - It covers Java sources only. Without a Java plugin, its tasks fail, and `check` fails too if a header is set. Apply it
   only to the projects that have Java sources.
+- Generated sources in `build/generated` are left out.
 - It applies Spotless, so further Spotless formats can be configured in the `spotless` block.

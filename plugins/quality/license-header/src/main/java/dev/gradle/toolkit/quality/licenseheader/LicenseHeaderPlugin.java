@@ -43,7 +43,12 @@ public final class LicenseHeaderPlugin implements Plugin<Project> {
             project.afterEvaluate(evaluated -> {
                 if (extension.getHeader().isPresent()) {
                     project.getExtensions().getByType(SpotlessExtension.class)
-                            .java(java -> java.licenseHeader(extension.getHeader().get().strip() + "\n"));
+                            .java(java -> {
+                                java.licenseHeader(extension.getHeader().get().strip() + "\n");
+                                // Generated sources are not the project's to change.
+                                java.targetExclude(project.fileTree(
+                                        project.getLayout().getBuildDirectory().dir("generated")));
+                            });
                     check.configure(task -> task.dependsOn("spotlessJavaCheck"));
                     apply.configure(task -> task.dependsOn("spotlessJavaApply"));
                 } else {

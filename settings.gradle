@@ -37,7 +37,7 @@ def pluginModules = [
         'dependency'   : ['dependency-policy', 'dependency-locking', 'dependency-updates', 'dependency-report', 'dependency-security', 'license-compliance'],
         'testing'      : ['test-conventions', 'integration-test', 'test-reporting', 'test-coverage', 'test-retry', 'test-fixtures'],
         'quality'      : ['code-quality', 'static-analysis', 'license-header', 'documentation-check'],
-        'build'        : ['build-cache', 'build-performance', 'build-reproducibility', 'build-compatibility', 'task-aliases'],
+        'build'        : ['build-cache', 'build-performance', 'build-reproducibility', 'build-compatibility', 'task-aliases', 'openapi-generation'],
         'security'     : ['secret-detection', 'sbom-generation', 'artifact-signing', 'build-provenance'],
         'publishing'   : ['maven-publishing', 'artifact-publishing', 'container-publishing', 'helm-publishing'],
         'container'    : ['docker-conventions', 'container-security'],
