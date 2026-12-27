@@ -74,3 +74,5 @@
 - `tools/gradle-workspace` is deprecated: use these tasks. Unlike the script, they fail for an unknown name in
   `WORKSPACE_ONLY`.
 - `process-utils` has `ServiceRunner`: starts long-running programs together, restarts them and stops them.
+- `multi-repo-plugin` has a task for each common Git command: `pullAll`, `pushAll`, `switchAll`, `checkoutAll`,
+  `branchAll`, `addAll` and `commitAll`. `gitAll` still runs any other.

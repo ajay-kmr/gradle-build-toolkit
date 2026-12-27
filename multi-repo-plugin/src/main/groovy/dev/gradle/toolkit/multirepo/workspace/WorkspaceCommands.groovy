@@ -39,8 +39,16 @@ class WorkspaceCommands {
         end < 0 ? null : url.charAt(end) == (':' as char) ? url.substring(0, end + 1) + '.' : url.substring(0, end)
     }
 
-    /** Runs a Git command. {name} in an argument is the name of the repository. */
-    void git(List<String> arguments) {
+    /** Commits what is staged. A repository without staged changes is skipped. */
+    void commit(String message) {
+        git(['commit', '-m', message]) { WorkspaceRepository repository ->
+            // Succeeds only if nothing is staged
+            StepProcess.capture(repository.directory, ['git', 'diff', '--cached', '--quiet']) == null ? null : 'nothing staged to commit'
+        }
+    }
+
+    /** Runs a Git command. {name} in an argument is the name of the repository. skipReason gives why one is left out, or null. */
+    void git(List<String> arguments, Closure<String> skipReason = { null }) {
         if (arguments && arguments.first() == 'git') arguments = arguments.drop(1)
         if (!arguments) throw new GradleException('gitAll needs a Git command, for example: --args="pull"')
         String command = arguments.first()
@@ -48,6 +56,11 @@ class WorkspaceCommands {
         workspace.selected().each { repository ->
             if (!new File(repository.directory, '.git').exists()) {
                 row(repository, 'SKIPPED', 'not in the workspace: see cloneAll')
+                return
+            }
+            String reason = skipReason(repository)
+            if (reason) {
+                row(repository, 'SKIPPED', reason)
                 return
             }
             List<String> actual = arguments.collect { it.replace('{name}', repository.name) }

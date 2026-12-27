@@ -113,7 +113,7 @@ multiRepo {
 | `tool` | A Gradle build that publishes nothing: `check` |
 | `script` | `bash checks.sh`, the only type that needs Bash |
 | `checks` | Tests over all the others, last, with `-PworkspaceDir` |
-| `other` | Only `statusAll`, `cloneAll`, `gitAll` and `execAll` |
+| `other` | Only `statusAll`, `cloneAll`, `execAll`, `gitAll` and the other Git tasks |
 
 | Task | Purpose |
 |---|---|
@@ -124,6 +124,11 @@ multiRepo {
 | `statusAll`, `showConfig` | Branch and version of each repository; the settings in use |
 | `cloneAll [--url=...]` | Clone the repositories that are missing |
 | `gitAll --args="..."` | A Git command in each repository; `{name}` is its name |
+| `pullAll [--branch=main]`, `pushAll [--branch=feature/x]` | `git pull`, `git push`; with a branch, that one of `origin` |
+| `switchAll --branch=main`, `checkoutAll --branch=main` | Change the branch |
+| `branchAll --branch=feature/x` | Create a branch and stay on the current one |
+| `addAll` | `git add --all` |
+| `commitAll --message="..."` | Commit what is staged; repositories with nothing staged are skipped |
 | `execAll --command="..."` | A shell line in each repository: `/bin/sh`, or `cmd.exe` on Windows |
 
 - Options of the build tasks: `--only`, `--jobs`, `--test-forks`, `--gradle-args`, `--fresh`. `./gradlew help --task buildAll`

@@ -63,6 +63,55 @@ class WorkspaceCommandsSpec extends WorkspaceSpecification {
         fail('gitAll').output.contains('gitAll needs a Git command')
     }
 
+    def 'the Git tasks take a change from a new branch to the remote'() {
+        given:
+        repositories()
+        list('core library', 'docs other')
+        File core = new File(workspace, 'core')
+        File remote = new File("$directory/remotes/core.git")
+        git(new File(workspace, 'docs'), 'commit', '-q', '--allow-empty', '-m', 'Initial')
+
+        when:
+        def created = run('branchAll', '--branch=feature/x')
+        def switched = run('switchAll', '--branch=feature/x')
+        new File(core, 'new.txt').text = 'new'
+        def unstaged = run('commitAll', '--message=Too early')
+        run('addAll')
+        def committed = run('commitAll', '--message=It\'s "new" in {name}')
+        def pushed = run('pushAll', '--branch=feature/x')
+        def back = run('checkoutAll', '--branch=main')
+        def pulled = run('pullAll', '--branch=feature/x')
+
+        then:
+        row(created, 'core', 'main', 'OK')
+        row(switched, 'docs', 'feature/x', 'OK')
+        row(unstaged, 'core', 'feature/x', 'SKIPPED (nothing staged to commit)')
+        row(committed, 'core', 'feature/x', 'OK')
+        row(committed, 'docs', 'feature/x', 'SKIPPED (nothing staged to commit)')
+        row(pushed, 'core', 'feature/x', 'OK')
+        row(pushed, 'docs', 'feature/x', 'SKIPPED (no remote)')
+        git(remote, 'log', '-1', '--format=%s', 'feature/x').trim() == 'It\'s "new" in core'
+        row(back, 'core', 'main', 'OK')
+        row(pulled, 'core', 'main', 'OK')
+        new File(core, 'new.txt').exists()
+    }
+
+    def 'pullAll and pushAll use the current branch by default'() {
+        given:
+        repositories()
+
+        expect:
+        row(run('pullAll', '--only=core'), 'core', 'main', 'OK')
+        row(run('pushAll', '--only=core'), 'core', 'main', 'OK')
+    }
+
+    def 'the Git tasks name what is missing'() {
+        expect:
+        fail('switchAll').output.contains('switchAll needs a branch')
+        fail('branchAll', '--branch=-D').output.contains('Not the name of a branch: -D')
+        fail('commitAll').output.contains('commitAll needs a message')
+    }
+
     def 'execAll gives the name to a line of shell'() {
         given:
         list('core library', 'docs other', 'gone other')

@@ -2,9 +2,12 @@ package dev.gradle.toolkit.multirepo
 
 import dev.gradle.toolkit.multirepo.task.MultiRepoExecutionTask
 import dev.gradle.toolkit.multirepo.task.RepositoryLock
+import dev.gradle.toolkit.multirepo.task.WorkspaceAddTask
+import dev.gradle.toolkit.multirepo.task.WorkspaceBranchTask
 import dev.gradle.toolkit.multirepo.task.WorkspaceBuildTask
 import dev.gradle.toolkit.multirepo.task.WorkspaceCleanTask
 import dev.gradle.toolkit.multirepo.task.WorkspaceCloneTask
+import dev.gradle.toolkit.multirepo.task.WorkspaceCommitTask
 import dev.gradle.toolkit.multirepo.task.WorkspaceExecTask
 import dev.gradle.toolkit.multirepo.task.WorkspaceGitTask
 import dev.gradle.toolkit.multirepo.task.WorkspaceRunTask
@@ -17,6 +20,22 @@ import org.gradle.api.logging.LogLevel
 import org.gradle.api.logging.configuration.ShowStacktrace
 
 class MultiRepoPlugin implements Plugin<Project> {
+
+    public static final Map<String, ArrayList<String>> gradleTasksAlias = [
+            buildAll  : ['build', 'Builds, tests and publishes the build tool and all repositories, then runs the checks.'],
+            installAll: ['install', 'Publishes the build tool, then packages and publishes all repositories, without tests and checks.'],
+            testAll   : ['test', 'Runs the tests of all repositories, then the checks.'],
+            checkAll  : ['check', 'Runs only the checks: the repositories of type checks, script and tool.'],
+            showConfig: ['config', 'Shows the directories and settings that a run uses.']
+    ]
+    public static final Map<String, ArrayList<String>> gitTasksAlias = [
+            pullAll    : ['pull', 'Pulls in every repository, or with --branch=main that branch of origin.'],
+            pushAll    : ['push', 'Pushes in every repository, or with --branch=feature/x that branch to origin.'],
+            switchAll  : ['switch', 'Changes the branch of every repository: --branch=main.'],
+            checkoutAll: ['checkout', 'Checks out a branch in every repository: --branch=main.'],
+            branchAll  : ['branch', 'Creates a branch in every repository and stays on the current one: --branch=feature/x.']
+    ]
+
     @Override
     void apply(Project project) {
         def extension = project.extensions.create('multiRepo', MultiRepoExtension, project)
@@ -96,11 +115,7 @@ class MultiRepoPlugin implements Plugin<Project> {
             // The properties of the command line are passed on, and Gradle would reuse an entry that has other ones.
             task.notCompatibleWithConfigurationCache('It passes the command line on to other builds')
         }
-        [buildAll  : ['build', 'Builds, tests and publishes the build tool and all repositories, then runs the checks.'],
-         installAll: ['install', 'Publishes the build tool, then packages and publishes all repositories, without tests and checks.'],
-         testAll   : ['test', 'Runs the tests of all repositories, then the checks.'],
-         checkAll  : ['check', 'Runs only the checks: the repositories of type checks, script and tool.'],
-         showConfig: ['config', 'Shows the directories and settings that a run uses.']].each { name, definition ->
+        gradleTasksAlias.each { name, definition ->
             project.tasks.register(name, WorkspaceBuildTask) { task ->
                 task.mode.set(definition[0])
                 task.description = definition[1]
@@ -116,6 +131,14 @@ class MultiRepoPlugin implements Plugin<Project> {
         }
         project.tasks.register('statusAll', WorkspaceStatusTask) { it.description = 'Shows branch, working tree and version of each repository.' }
         project.tasks.register('gitAll', WorkspaceGitTask) { it.description = 'Runs a Git command in every repository: --args="pull".' }
+        gitTasksAlias.each { name, definition ->
+            project.tasks.register(name, WorkspaceBranchTask) { task ->
+                task.gitCommand.set(definition[0])
+                task.description = definition[1]
+            }
+        }
+        project.tasks.register('addAll', WorkspaceAddTask) { it.description = 'Stages all changes in every repository.' }
+        project.tasks.register('commitAll', WorkspaceCommitTask) { it.description = 'Commits what is staged in every repository: --message="...".' }
         project.tasks.register('execAll', WorkspaceExecTask) { it.description = 'Runs any command in every repository: --command="...".' }
         project.tasks.register('cloneAll', WorkspaceCloneTask) { it.description = 'Clones every repository that is not in the workspace yet.' }
     }
