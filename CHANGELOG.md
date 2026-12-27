@@ -76,3 +76,5 @@
 - `process-utils` has `ServiceRunner`: starts long-running programs together, restarts them and stops them.
 - `multi-repo-plugin` has a task for each common Git command: `pullAll`, `pushAll`, `switchAll`, `checkoutAll`,
   `branchAll`, `addAll` and `commitAll`. `gitAll` still runs any other.
+- `multi-repo-plugin`: `./gradlew <task> --help` shows the options of a task, and examples for the workspace tasks. Run
+  `./gradlew wrapper` once to get it.

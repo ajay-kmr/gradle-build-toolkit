@@ -112,6 +112,52 @@ class WorkspaceCommandsSpec extends WorkspaceSpecification {
         fail('commitAll').output.contains('commitAll needs a message')
     }
 
+    def 'the help of a task has its options and examples, and the list of tasks has one line for it'() {
+        when:
+        def help = run('-q', 'help', '--task', 'gitAll').output
+        def tasks = run('-q', 'tasks', '--group', 'workspace').output
+
+        then:
+        help.contains('--only     The repositories to use')
+        help.contains('./gradlew gitAll --args="status -sb"')
+        tasks.contains('gitAll - Runs a Git command in every repository')
+        !tasks.contains('Examples:')
+    }
+
+    def 'every workspace task has examples'() {
+        given:
+        def listed = run('-q', 'tasks', '--group', 'workspace').output.readLines().findAll { it =~ /^\w+ - / }*.replaceAll(' - .*', '')
+
+        expect:
+        listed as Set == dev.gradle.toolkit.multirepo.workspace.TaskHelp.EXAMPLES.keySet()
+    }
+
+    def 'the start script shows the help of a task'() {
+        given: 'a stand-in for Java that prints its arguments'
+        run('wrapper')
+        run('wrapper', '--rerun')
+        File project = new File(workspace, 'dev')
+        File java = new File(directory.toFile(), 'jdk/bin/java')
+        java.parentFile.mkdirs()
+        java.text = '#!/bin/sh\nprintf "<%s>" "$@"\n'
+        java.executable = true
+        def start = { String... arguments ->
+            def builder = new ProcessBuilder(['sh', new File(project, 'gradlew').path] + (arguments as List)).redirectErrorStream(true)
+            builder.environment().JAVA_HOME = java.parentFile.parent
+            builder.start().inputStream.text.replaceAll('.*gradle-wrapper.jar>', '')
+        }
+        String windows = new File(project, 'gradlew.bat').text
+
+        expect:
+        start('gitAll', '--help') == '<-q><help><--task><gitAll>'
+        start('gitAll', '--only=core', '--help') == '<-q><help><--task><gitAll>'
+        start('--help') == '<--help>'
+        start('gitAll', '--args=commit -m "a  b"') == '<gitAll><--args=commit -m "a  b">'
+        start() == ''
+        windows.count('-q help --task "%~1" & call :exitWithErrorLevel') == 1
+        windows.count(':withoutTaskHelp') == 1
+    }
+
     def 'execAll gives the name to a line of shell'() {
         given:
         list('core library', 'docs other', 'gone other')

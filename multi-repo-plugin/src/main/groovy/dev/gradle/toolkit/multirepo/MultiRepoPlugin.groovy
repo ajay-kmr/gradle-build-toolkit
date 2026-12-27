@@ -13,11 +13,13 @@ import dev.gradle.toolkit.multirepo.task.WorkspaceGitTask
 import dev.gradle.toolkit.multirepo.task.WorkspaceRunTask
 import dev.gradle.toolkit.multirepo.task.WorkspaceStatusTask
 import dev.gradle.toolkit.multirepo.task.WorkspaceTask
+import dev.gradle.toolkit.multirepo.workspace.TaskHelp
 import dev.gradle.toolkit.multirepo.workspace.WorkspaceSpec
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.logging.LogLevel
 import org.gradle.api.logging.configuration.ShowStacktrace
+import org.gradle.api.tasks.wrapper.Wrapper
 
 class MultiRepoPlugin implements Plugin<Project> {
 
@@ -141,6 +143,19 @@ class MultiRepoPlugin implements Plugin<Project> {
         project.tasks.register('commitAll', WorkspaceCommitTask) { it.description = 'Commits what is staged in every repository: --message="...".' }
         project.tasks.register('execAll', WorkspaceExecTask) { it.description = 'Runs any command in every repository: --command="...".' }
         project.tasks.register('cloneAll', WorkspaceCloneTask) { it.description = 'Clones every repository that is not in the workspace yet.' }
+        // Only for "help --task": the lists of tasks would show the examples too
+        if (project.gradle.startParameter.taskNames.any { it == 'help' || it.endsWith(':help') }) {
+            TaskHelp.EXAMPLES.keySet().each { name ->
+                project.tasks.named(name).configure { it.description = TaskHelp.withExamples(it.description, name) }
+            }
+        }
+        project.tasks.withType(Wrapper).configureEach { task ->
+            task.doLast { Wrapper wrapper ->
+                if (!TaskHelp.addToUnixScript(wrapper.scriptFile) || !TaskHelp.addToWindowsScript(wrapper.batchScript)) {
+                    wrapper.logger.warn('The start scripts of this Gradle version are not known: "gradlew <task> --help" shows the help of Gradle')
+                }
+            }
+        }
     }
 
     /** What the builds of the repositories get from the command line of this one. */
