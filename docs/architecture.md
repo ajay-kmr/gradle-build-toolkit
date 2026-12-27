@@ -9,7 +9,7 @@
 
 ## Tools
 
-`tools/` has scripts that work on builds from outside, such as `gradle-workspace`. They are not Gradle modules and are
+`tools/` has scripts that work on builds from outside, such as the deprecated `gradle-workspace`. They are not Gradle modules and are
 not published. A capability belongs there only if it has to run before the toolkit's plugins are available.
 
 ## Implementation strategies

@@ -3,12 +3,15 @@
 # the same time, and runs a Git command in all of them.
 # The Gradle Build Toolkit comes first: every repository takes its plugins from the workspace's local repository.
 # What belongs to a project is in its workspace.conf and repositories.conf: see README.md.
+# DEPRECATED: use the workspace tasks of multi-repo-plugin, which need no Bash.
 set -euo pipefail
 
 fail() {
   echo "ERROR: $*" >&2
   exit 1
 }
+
+echo "WARNING: gradle-workspace.sh is deprecated. Use the workspace tasks of the plugin dev.gradle.toolkit.multi-repo: see multi-repo-plugin/README.md" >&2
 
 # The toolkit is the one this script is in.
 SCRIPT_DIR="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"

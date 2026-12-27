@@ -79,7 +79,7 @@ Source requirements: `gradle-build-toolkit-requirements.md` in the repository ro
 - **Composite convention plugin** — composes lower-level plugins into a standard project setup (example:
   `spring-boot-application`).
 
-Outside the modules, `tools/` has scripts that run before the plugins are available (example: `gradle-workspace`).
+Outside the modules, `tools/` has scripts that run before the plugins are available (example: `gradle-workspace`, deprecated in favour of `multi-repo-plugin`).
 
 ## Naming
 
