@@ -15,8 +15,8 @@ Organization-wide collection of reusable Gradle plugins, adapters and build util
 - **59 plugin modules** across 13 categories.
 - **12 shared library modules**.
 - Composite convention plugins for common project types.
-- [gradle-workspace](tools/gradle-workspace/README.md), a script that builds, tests and runs many Gradle repositories
-  in dependency order.
+- [multi-repo-plugin](multi-repo-plugin/README.md): builds, tests and runs many Gradle repositories in dependency order.
+  It replaces the deprecated script [gradle-workspace](tools/gradle-workspace/README.md).
 
 ## Build
 

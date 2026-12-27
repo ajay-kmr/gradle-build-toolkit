@@ -68,3 +68,9 @@
 - New plugin `openapi-generation`: generates Spring Boot server interfaces and HTTP clients from OpenAPI documents. The
   quality and coverage plugins leave the generated code out.
 - `license-header` leaves out sources in `build/generated`.
+- `multi-repo-plugin` has workspace tasks: `buildAll`, `installAll`, `testAll`, `checkAll`, `cleanAll`, `runApp`,
+  `statusAll`, `showConfig`, `cloneAll`, `gitAll` and `execAll`. They build repositories in dependency order, several at
+  the same time, and need no Bash. New task type `ForegroundJavaTask`.
+- `tools/gradle-workspace` is deprecated: use these tasks. Unlike the script, they fail for an unknown name in
+  `WORKSPACE_ONLY`.
+- `process-utils` has `ServiceRunner`: starts long-running programs together, restarts them and stops them.

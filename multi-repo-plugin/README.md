@@ -82,6 +82,72 @@ multiRepo {
 
 `multiRepoRun` executes the configured operation groups in the order their DSL blocks are declared, repository by repository. Each repository receives all configured operations before the next repository is processed. Standalone tasks execute only their corresponding operation type. Plan-specific tasks execute only that plan.
 
+## Workspace tasks
+
+With a `workspace` block the plugin also builds repositories that lie side by side in one directory, in dependency order.
+
+```groovy
+multiRepo {
+    workspace {
+        group = 'com.example'                 // the Maven group of the repositories
+        directory = '..'                      // default: the directory above this build
+        repositoryList = 'repositories.conf'  // default
+        settingsFile = 'workspace.local.conf' // default; Git should ignore it
+        localRepository = '.repository'       // default; a hidden directory in the workspace
+        runTask = 'bootRun'                   // default; starts the service
+        buildTool {                           // optional: a build whose plugins the repositories use, published first
+            directory = '../gradle-build-toolkit'
+            publishUrlProperty = 'toolkitPublishUrl'
+            publishedAs = 'com.example:some-plugin'
+        }
+    }
+}
+```
+
+`repositories.conf` has a line `name type` for each repository, each after everything it depends on:
+
+| Type | What is done |
+|---|---|
+| `bom`, `library` | Built and published to the local repository |
+| `service` | Built, published, and started by `runApp` |
+| `tool` | A Gradle build that publishes nothing: `check` |
+| `script` | `bash checks.sh`, the only type that needs Bash |
+| `checks` | Tests over all the others, last, with `-PworkspaceDir` |
+| `other` | Only `statusAll`, `cloneAll`, `gitAll` and `execAll` |
+
+| Task | Purpose |
+|---|---|
+| `buildAll`, `testAll`, `checkAll` | Build, test, or run only the checks |
+| `installAll` | Package and publish, without tests |
+| `cleanAll [--local-repository]` | Clean, and delete the local repository |
+| `runApp [--args="..."]` | Start the service |
+| `statusAll`, `showConfig` | Branch and version of each repository; the settings in use |
+| `cloneAll [--url=...]` | Clone the repositories that are missing |
+| `gitAll --args="..."` | A Git command in each repository; `{name}` is its name |
+| `execAll --command="..."` | A shell line in each repository: `/bin/sh`, or `cmd.exe` on Windows |
+
+- Options of the build tasks: `--only`, `--jobs`, `--test-forks`, `--gradle-args`, `--fresh`. `./gradlew help --task buildAll`
+  describes them.
+- `-P` properties, `--offline`, `--refresh-dependencies`, `--info`, `--debug` and `--stacktrace` are passed on.
+- An option wins over the environment (`WORKSPACE_ONLY`, `WORKSPACE_JOBS`, `WORKSPACE_TEST_FORKS`, `WORKSPACE_GIT_URL`), and
+  the environment over the settings file.
+- An unknown name in `--only` fails before anything is built.
+
+`ForegroundJavaTask` runs a Java program that stays in the foreground, such as one that starts servers.
+
+### Moving from gradle-workspace.sh
+
+| Script | Task |
+|---|---|
+| `build`, `test`, `check`, `clean` | `buildAll`, `testAll`, `checkAll`, `cleanAll` |
+| `clean-all` | `cleanAll --local-repository` |
+| `run`, `status`, `config` | `runApp`, `statusAll`, `showConfig` |
+| `config set` | A line in the settings file |
+| `git clone <url>` | `cloneAll --url=<url>` |
+| `git <command>`, `exec <command>` | `gitAll --args="<command>"`, `execAll --command="<command>"` |
+
+`repositories.conf` stays as it is. The settings of `workspace.conf` go into the `workspace` block.
+
 ## Behavior
 
 - Relative repository paths resolve against `baseDirectory` (default: the applying build's root directory).

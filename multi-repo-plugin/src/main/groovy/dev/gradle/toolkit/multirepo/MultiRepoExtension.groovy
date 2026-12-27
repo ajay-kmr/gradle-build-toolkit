@@ -1,5 +1,7 @@
 package dev.gradle.toolkit.multirepo
 
+import dev.gradle.toolkit.multirepo.workspace.WorkspaceRepository
+import dev.gradle.toolkit.multirepo.workspace.WorkspaceSpec
 import org.gradle.api.Project
 import org.gradle.api.provider.Provider
 
@@ -15,6 +17,9 @@ class MultiRepoExtension {
     final OperationGroup git = new OperationGroup('git', orderedOperations)
     final OperationGroup gitCommands = new OperationGroup('gitCommand', orderedOperations)
     final PlanRegistry plans = new PlanRegistry()
+    /** Null without a workspace block. */
+    WorkspaceSpec workspace
+    private Closure workspaceDeclared = {}
 
     MultiRepoExtension(Project project) {
         this.project = project
@@ -28,6 +33,21 @@ class MultiRepoExtension {
     void git(Closure closure) { git.configure(closure) }
     void gitCommands(Closure closure) { gitCommands.configure(closure) }
     void plans(Closure closure) { plans.configure(closure) }
+
+    /** Declares repositories side by side in one directory. They can be used in plans too. */
+    void workspace(Closure closure) {
+        if (workspace) throw new IllegalArgumentException('workspace has already been configured')
+        workspace = new WorkspaceSpec(project)
+        closure.delegate = workspace
+        closure.resolveStrategy = Closure.DELEGATE_FIRST
+        closure.call()
+        WorkspaceRepository.read(project.file(workspace.repositoryList), project.file(workspace.directory)).each {
+            repositories.repository(it.name, it.directory.path)
+        }
+        workspaceDeclared.call(workspace)
+    }
+
+    void whenWorkspaceDeclared(Closure action) { workspaceDeclared = action }
 
     List<Map> operationGroups() { orderedOperations }
 

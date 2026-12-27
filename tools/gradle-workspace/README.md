@@ -1,5 +1,9 @@
 # gradle-workspace
 
+> **Deprecated.** Use the workspace tasks of [multi-repo-plugin](../../multi-repo-plugin/README.md#workspace-tasks): they do
+> the same on Linux, macOS and Windows without Bash, and read the same `repositories.conf`. This script gets no new
+> features and will be removed. See [Moving from gradle-workspace.sh](../../multi-repo-plugin/README.md#moving-from-gradle-workspacesh).
+
 Builds, tests and runs many Gradle repositories, side by side in one directory, as one workspace. It publishes this
 toolkit to the workspace's local Maven repository first, then goes through the repositories in dependency order. It
 also runs a Git command, or any other, in all of them.

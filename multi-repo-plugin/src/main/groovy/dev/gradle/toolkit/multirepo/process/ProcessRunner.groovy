@@ -9,7 +9,7 @@ class ProcessRunner {
     /** How long a stopped process may clean up, such as Git removing its lock files, before it is killed. */
     private static final long STOP_GRACE_MILLIS = 5000
     /** Set by Git for hooks. They would point Git at another repository, even with -C. */
-    private static final List<String> GIT_REPOSITORY_VARIABLES = [
+    static final List<String> GIT_REPOSITORY_VARIABLES = [
             'GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'GIT_COMMON_DIR', 'GIT_PREFIX', 'GIT_OBJECT_DIRECTORY',
             'GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_IMPLICIT_WORK_TREE', 'GIT_GRAFT_FILE', 'GIT_SHALLOW_FILE']
 
@@ -91,7 +91,7 @@ class ProcessRunner {
     }
 
     /** Asks the process and its descendants to stop, then kills what is left after a grace period. */
-    private static void stop(Process process) {
+    static void stop(Process process) {
         // The process comes first, so that a shell does not go on with its next command when the current one ends.
         List<ProcessHandle> handles = [process.toHandle()] + process.descendants().toList()
         handles.each { it.destroy() }
