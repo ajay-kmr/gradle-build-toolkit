@@ -18,4 +18,4 @@
 - [ ] 3.5 Validate Java 21 consumer scenarios and supported Gradle versions.
 - [x] 3.6 Add tests for local Git operations, missing tasks, timeouts and failure policies.
 - [ ] 3.7 Validate the OpenSpec change with the OpenSpec CLI and archive after acceptance.
-- [ ] 3.8 Add tests for fetch, pull, push, merge, rebase and reset.
+- [x] 3.8 Add tests for fetch, pull, push, merge, rebase and reset.
