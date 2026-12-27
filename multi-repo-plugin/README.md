@@ -146,6 +146,30 @@ multiRepo {
   and the environment over the settings file.
 - An unknown name in `--only` fails before anything is built.
 
+### Git in all repositories
+
+```bash
+./gradlew switchAll --branch=main                     # change the branch; checkoutAll does the same
+./gradlew pullAll --branch=main                       # pull main of origin
+./gradlew pullAll                                     # pull the current branch
+./gradlew branchAll --branch=feature/x                # create a branch and stay on the current one
+./gradlew switchAll --branch=feature/x                # change to it
+./gradlew addAll                                      # stage all changes
+./gradlew commitAll --message="Describe the change"   # commit what is staged
+./gradlew pushAll                                     # push the current branch
+./gradlew pushAll --branch=feature/x                  # push that branch to origin
+./gradlew pullAll --branch=main --only=core,docs      # only some repositories
+./gradlew gitAll --args="pull --ff-only"              # any other Git command, or with options
+```
+
+- `pullAll --branch=main` pulls `main` into the branch a repository is on. Run `switchAll --branch=main` first to update
+  `main` itself.
+- `pullAll` without `--branch` skips a branch that has no upstream. `pushAll` without `--branch` sets the upstream of a
+  new branch; with `--branch` it does not.
+- `pullAll` and `pushAll` skip a repository without a remote. With `--branch`, the remote must be named `origin`.
+- A failure in one repository does not stop the others. The task ends with a table of `OK`, `FAILED` and `SKIPPED`, and
+  fails if any repository failed.
+
 `ForegroundJavaTask` runs a Java program that stays in the foreground, such as one that starts servers.
 
 ### Moving from gradle-workspace.sh
