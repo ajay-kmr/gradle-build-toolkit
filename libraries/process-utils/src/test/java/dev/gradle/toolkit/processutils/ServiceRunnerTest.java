@@ -75,6 +75,24 @@ class ServiceRunnerTest {
     }
 
     @Test
+    void serviceStoppedByNameIsNotStartedAgainAndTheOthersGoOn() throws Exception {
+        var runner = runner(Duration.ZERO, service("app", WAITS, true), service("web", WAITS, false));
+        var result = CompletableFuture.supplyAsync(() -> run(runner));
+        await("app.starts", 1);
+        await("web.starts", 1);
+        runner.stop(List.of("app"));
+        assertTrue(Files.exists(dir.resolve("app.stopped")));
+        while (!messages.contains("The app was stopped.")) {
+            Thread.sleep(20);
+        }
+        assertFalse(result.isDone());
+        assertFalse(Files.exists(dir.resolve("web.stopped")));
+        runner.stop(List.of("web"));
+        assertEquals(0, result.join());
+        assertEquals(1, Files.readAllLines(dir.resolve("app.starts")).size());
+    }
+
+    @Test
     void patienceLetsAServiceEndByItself() throws Exception {
         var runner = runner(Duration.ofMinutes(1),
                 service("app", "trap 'echo x > killed' TERM; echo x > app.starts; sleep 1; echo x > finished", true));

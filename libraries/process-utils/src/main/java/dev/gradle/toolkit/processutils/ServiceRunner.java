@@ -4,9 +4,12 @@ import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -27,6 +30,8 @@ public final class ServiceRunner {
     private final Consumer<String> messages;
     private final Map<ServiceSpec, Running> running = new LinkedHashMap<>();
     private final BlockingQueue<ServiceSpec> ended = new LinkedBlockingQueue<>();
+    /** The names of those that were stopped one by one. */
+    private final Set<String> stopped = new HashSet<>();
     private boolean stopping;
 
     private record Running(Process process, long startedNanos) {
@@ -47,10 +52,15 @@ public final class ServiceRunner {
         this.messages = messages;
     }
 
+    /** The names of the programs, in the order in which they start. */
+    public List<String> names() {
+        return services.stream().map(ServiceSpec::name).toList();
+    }
+
     /**
      * Starts the programs and waits until all have ended, a required one has failed or {@link #stop} was called.
      *
-     * @return the exit code of the program that ended last
+     * @return the exit code of the program that ended last, 0 if it was stopped by its name
      */
     public int run() throws IOException, InterruptedException {
         try {
@@ -66,9 +76,16 @@ public final class ServiceRunner {
                 }
                 code = last.process().exitValue();
                 boolean lasted = System.nanoTime() - last.startedNanos() >= restartAfter.toNanos();
-                Thread.sleep(SETTLE_MILLIS);
+                if (!isStopped(service)) {
+                    Thread.sleep(SETTLE_MILLIS);
+                }
                 if (isStopping()) {
                     break;
+                }
+                if (isStopped(service)) {
+                    code = 0;
+                    messages.accept("The " + service.name() + " was stopped.");
+                    continue;
                 }
                 if (lasted) {
                     messages.accept("The " + service.name() + " has ended (code " + code + "). It is started again.");
@@ -97,6 +114,29 @@ public final class ServiceRunner {
             stopping = true;
             running.values().forEach(r -> processes.add(r.process()));
         }
+        end(processes, patience);
+    }
+
+    /**
+     * Stops only the programs with these names and does not start them again. The others go on. Returns when they have
+     * ended. {@link #run} returns when no program is left.
+     *
+     * @param names the names of the programs; one that is not running is only not started again
+     */
+    public void stop(Collection<String> names) {
+        List<Process> processes = new ArrayList<>();
+        synchronized (this) {
+            stopped.addAll(names);
+            running.forEach((service, r) -> {
+                if (names.contains(service.name())) {
+                    processes.add(r.process());
+                }
+            });
+        }
+        end(processes, Duration.ZERO);
+    }
+
+    private void end(List<Process> processes, Duration patience) {
         boolean interrupted = Thread.interrupted();
         interrupted |= await(processes, patience);
         // A program such as a launcher may not pass the request on, so its children are asked too.
@@ -131,7 +171,7 @@ public final class ServiceRunner {
     }
 
     private synchronized void launch(ServiceSpec service) throws IOException {
-        if (stopping) {
+        if (stopping || stopped.contains(service.name())) {
             return;
         }
         ProcessBuilder builder = new ProcessBuilder(service.command()).directory(service.directory().toFile()).inheritIO()
@@ -148,6 +188,10 @@ public final class ServiceRunner {
 
     private synchronized boolean hasRunning() {
         return !running.isEmpty();
+    }
+
+    private synchronized boolean isStopped(ServiceSpec service) {
+        return stopped.contains(service.name());
     }
 
     private synchronized boolean isStopping() {

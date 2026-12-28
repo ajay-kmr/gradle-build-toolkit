@@ -70,11 +70,17 @@
 - `license-header` leaves out sources in `build/generated`.
 - `multi-repo-plugin` has workspace tasks: `buildAll`, `installAll`, `testAll`, `checkAll`, `cleanAll`, `runApp`,
   `statusAll`, `showConfig`, `cloneAll`, `gitAll` and `execAll`. They build repositories in dependency order, several at
-  the same time, and need no Bash. New task type `ForegroundJavaTask`.
+  the same time, and need no Bash.
 - `tools/gradle-workspace` is deprecated: use these tasks. Unlike the script, they fail for an unknown name in
   `WORKSPACE_ONLY`.
-- `process-utils` has `ServiceRunner`: starts long-running programs together, restarts them and stops them.
+- `process-utils` has `ServiceRunner`: starts long-running programs together, restarts them and stops them, all or by
+  name.
 - `multi-repo-plugin` has a task for each common Git command: `pullAll`, `pushAll`, `switchAll`, `checkoutAll`,
   `branchAll`, `addAll` and `commitAll`. `gitAll` still runs any other.
 - `multi-repo-plugin`: `./gradlew <task> --help` shows the options of a task, and examples for the workspace tasks. Run
   `./gradlew wrapper` once to get it.
+- New plugin `local-services`: starts, stops and shows the services of a project on this machine, with the tasks
+  `startLocal`, `stopLocal`, `statusLocal` and a start and a stop task for each service. The catalog has 60 plugin
+  modules.
+- `ForegroundJavaTask` is in `local-services`, not in `multi-repo-plugin`.
+- `process-utils` has `LocalServices`, for projects whose services need more than fixed values.

@@ -42,7 +42,7 @@ def pluginModules = [
         'publishing'   : ['maven-publishing', 'artifact-publishing', 'container-publishing', 'helm-publishing'],
         'container'    : ['docker-conventions', 'container-security'],
         'documentation': ['readme-generator', 'api-documentation'],
-        'utilities'    : ['file-operations', 'archive-operations', 'data-operations', 'process-execution'],
+        'utilities'    : ['file-operations', 'archive-operations', 'data-operations', 'process-execution', 'local-services'],
         'conventions'  : ['java-application', 'java-library', 'spring-boot-application', 'spring-boot-library', 'spring-boot-service-library', 'spring-boot-service-application', 'ci-cd-standard', 'release-standard', 'settings']
 ]
 

@@ -170,7 +170,8 @@ multiRepo {
 - A failure in one repository does not stop the others. The task ends with a table of `OK`, `FAILED` and `SKIPPED`, and
   fails if any repository failed.
 
-`ForegroundJavaTask` runs a Java program that stays in the foreground, such as one that starts servers.
+To start, stop and show the services of a project on this machine, see the plugin
+[local-services](../plugins/utilities/local-services/README.md).
 
 ### Moving from gradle-workspace.sh
 

@@ -12,7 +12,7 @@ Organization-wide collection of reusable Gradle plugins, adapters and build util
 
 ## Repository inventory
 
-- **59 plugin modules** across 13 categories.
+- **60 plugin modules** across 13 categories.
 - **12 shared library modules**.
 - Composite convention plugins for common project types.
 - [multi-repo-plugin](multi-repo-plugin/README.md): builds, tests and runs many Gradle repositories in dependency order.

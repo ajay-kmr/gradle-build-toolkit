@@ -1,0 +1,20 @@
+plugins {
+    id 'toolkit.plugin'
+}
+
+description = 'Start, stop and show the services of a project on this machine'
+
+gradlePlugin {
+    plugins {
+        localservices {
+            id = "${rootProject.group}.local-services"
+            implementationClass = 'dev.gradle.toolkit.utilities.localservices.LocalServicesPlugin'
+            displayName = 'local-services'
+            description = 'Start, stop and show the services of a project on this machine'
+        }
+    }
+}
+
+dependencies {
+    implementation project(':libraries:process-utils')
+}
